@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="{{ asset('assets/fonts/fontawesome.css') }}" />
   <link rel="stylesheet" href="{{ asset('assets/fonts/material.css') }}" />
   <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" id="main-style-link" />
+  @include('components.searchable-select-assets')
   @stack('styles')
 </head>
 <body>
@@ -47,6 +48,65 @@
     </div>
   </footer>
   
+  <script src="{{ asset('assets/js/plugins/choices.min.js') }}"></script>
+  <script>
+    window.initSearchableSelects = function (root = document) {
+      if (!root || !root.querySelectorAll) return;
+      root.querySelectorAll('select:not([data-no-search])').forEach(function (el) {
+        if (el.dataset.choicesInit === '1' || el.closest('.choices')) return;
+        el.dataset.choicesInit = '1';
+
+        const isSmall = el.classList.contains('form-select-sm');
+        const searchPlaceholder = el.dataset.searchPlaceholder || 'Cari...';
+        el._choices = new Choices(el, {
+          searchEnabled: true,
+          placeholder: true,
+          itemSelectText: '',
+          shouldSort: false,
+          searchResultLimit: 100,
+          searchPlaceholderValue: searchPlaceholder,
+          noResultsText: 'Data tidak ditemukan',
+          noChoicesText: 'Tidak ada pilihan',
+          classNames: {
+            containerOuter: isSmall ? 'choices choices--sm' : 'choices'
+          }
+        });
+      });
+    };
+
+    window.refreshSearchableSelect = function (el) {
+      if (!el) return;
+      if (el._choices) {
+        el._choices.destroy();
+        el._choices = null;
+      }
+      delete el.dataset.choicesInit;
+      if (el.parentElement) {
+        window.initSearchableSelects(el.parentElement);
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+      window.initSearchableSelects();
+
+      let pendingInit = false;
+      const observer = new MutationObserver(function (mutations) {
+        for (const mutation of mutations) {
+          if (mutation.addedNodes.length > 0) {
+            if (!pendingInit) {
+              pendingInit = true;
+              requestAnimationFrame(function () {
+                pendingInit = false;
+                window.initSearchableSelects();
+              });
+            }
+            break;
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+  </script>
   @stack('scripts')
   
   <script src="{{ asset('assets/js/plugins/simplebar.min.js') }}"></script>

@@ -46,7 +46,7 @@
               <div class="col-span-12 sm:col-span-6">
                 <div class="mb-3">
                   <label class="form-label">Pasien *</label>
-                  <select name="pasien_id" class="form-select" required>
+                  <select name="pasien_id" class="form-select choices-select" data-search-placeholder="Cari pasien..." required>
                     <option value="">Pilih Pasien</option>
                     @foreach($pasiens as $pasien)
                       <option value="{{ $pasien->id }}">{{ $pasien->nama }} - {{ $pasien->no_rm }}</option>
@@ -89,7 +89,7 @@
               <div class="col-span-12 sm:col-span-6">
                 <div class="mb-3">
                   <label class="form-label">Jenis Kunjungan *</label>
-                  <select name="jenis_kunjungan" class="form-select" required>
+                  <select name="jenis_kunjungan" class="form-select choices-select" data-search-placeholder="Cari jenis kunjungan..." required>
                     <option value="baru">Baru</option>
                     <option value="kontrol">Kontrol</option>
                   </select>

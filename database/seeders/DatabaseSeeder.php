@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             PerawatSeeder::class,
             PasienSeeder::class,
             ApotekSeeder::class,
+            ObatReferenceSeeder::class,
             ScheduleAssignmentSeeder::class,
             RegistrasiSeeder::class,
             RekamMedisSeeder::class,

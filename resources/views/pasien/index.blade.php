@@ -7,7 +7,7 @@
   <div class="page-block">
     <ul class="breadcrumb">
       <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="javascript: void(0)">Master Data</a></li>
+      <li class="breadcrumb-item"><a href="javascript: void(0)">Layanan</a></li>
       <li class="breadcrumb-item" aria-current="page">Pasien</li>
     </ul>
     <div class="page-header-title">

@@ -19,10 +19,7 @@
   <div class="col-span-12">
     <div class="card table-card">
       <div class="card-header flex items-center justify-between">
-        <h5>Kelola Jadwal Kerja</h5>
-        <button type="button" class="btn btn-primary" data-pc-toggle="modal" data-pc-target="#createModal">
-          <i class="ti ti-plus"></i> Tambah Jadwal
-        </button>
+        <h5>Penugasan Jadwal Kerja</h5>
       </div>
       <div class="card-body !pt-3">
         @if(session('success'))
@@ -69,19 +66,9 @@
                   @endif
                 </td>
                 <td>
-                  <a href="{{ route('work-schedules.assign', $schedule) }}" class="w-8 h-8 rounded-xl inline-flex items-center justify-center btn-link-secondary" title="Assign Staff">
-                    <i class="ti ti-users text-xl leading-none"></i>
+                  <a href="{{ route('work-schedules.assign', $schedule) }}" class="btn btn-sm btn-primary inline-flex items-center gap-1.5" title="Assign Staff">
+                    <i class="ti ti-users text-base leading-none"></i> Assign Staff
                   </a>
-                  <button type="button" class="w-8 h-8 rounded-xl inline-flex items-center justify-center btn-link-secondary" data-pc-toggle="modal" data-pc-target="#editModal{{ $schedule->id }}" title="Edit">
-                    <i class="ti ti-edit text-xl leading-none"></i>
-                  </button>
-                  <form action="{{ route('work-schedules.destroy', $schedule) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="w-8 h-8 rounded-xl inline-flex items-center justify-center btn-link-secondary" title="Delete">
-                      <i class="ti ti-trash text-xl leading-none"></i>
-                    </button>
-                  </form>
                 </td>
               </tr>
               @empty
@@ -96,129 +83,4 @@
     </div>
   </div>
 </div>
-
-<!-- Create Modal -->
-<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true" data-pc-modal-show="false">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Create Work Schedule</h5>
-        <button type="button" class="btn-close" data-pc-modal-dismiss="#createModal" aria-label="Close"></button>
-      </div>
-      <form action="{{ route('work-schedules.store') }}" method="POST">
-        @csrf
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">Schedule Name <span class="text-danger">*</span></label>
-            <input type="text" name="name" class="form-control" required>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Code <span class="text-danger">*</span></label>
-            <input type="text" name="code" class="form-control" placeholder="e.g., SHIFT-MORNING" required>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Start Time <span class="text-danger">*</span></label>
-              <input type="time" name="start_time" class="form-control" required>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label">End Time <span class="text-danger">*</span></label>
-              <input type="time" name="end_time" class="form-control" required>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Color <span class="text-danger">*</span></label>
-            <input type="color" name="color" class="form-control form-control-color" value="#3B82F6" required>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Description</label>
-            <textarea name="description" class="form-control" rows="3"></textarea>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Status <span class="text-danger">*</span></label>
-            <select name="status" class="form-select" required>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-pc-modal-dismiss="#createModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">
-            <i class="ti ti-device-floppy"></i> Save Schedule
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<!-- Edit Modals -->
-@foreach($schedules as $schedule)
-<div class="modal fade" id="editModal{{ $schedule->id }}" tabindex="-1" aria-hidden="true" data-pc-modal-show="false">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Edit Work Schedule</h5>
-        <button type="button" class="btn-close" data-pc-modal-dismiss="#editModal{{ $schedule->id }}" aria-label="Close"></button>
-      </div>
-      <form action="{{ route('work-schedules.update', $schedule) }}" method="POST">
-        @csrf
-        @method('PUT')
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">Schedule Name <span class="text-danger">*</span></label>
-            <input type="text" name="name" class="form-control" value="{{ $schedule->name }}" required>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Code <span class="text-danger">*</span></label>
-            <input type="text" name="code" class="form-control" value="{{ $schedule->code }}" required>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Start Time <span class="text-danger">*</span></label>
-              <input type="time" name="start_time" class="form-control" value="{{ substr($schedule->start_time, 0, 5) }}" required>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label">End Time <span class="text-danger">*</span></label>
-              <input type="time" name="end_time" class="form-control" value="{{ substr($schedule->end_time, 0, 5) }}" required>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Color <span class="text-danger">*</span></label>
-            <input type="color" name="color" class="form-control form-control-color" value="{{ $schedule->color }}" required>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Description</label>
-            <textarea name="description" class="form-control" rows="3">{{ $schedule->description }}</textarea>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">Status <span class="text-danger">*</span></label>
-            <select name="status" class="form-select" required>
-              <option value="active" {{ $schedule->status === 'active' ? 'selected' : '' }}>Active</option>
-              <option value="inactive" {{ $schedule->status === 'inactive' ? 'selected' : '' }}>Inactive</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-pc-modal-dismiss="#editModal{{ $schedule->id }}">Cancel</button>
-          <button type="submit" class="btn btn-primary">
-            <i class="ti ti-device-floppy"></i> Update Schedule
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-@endforeach
 @endsection

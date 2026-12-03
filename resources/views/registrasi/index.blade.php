@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Registrasi Pasien')
+@section('title', 'Registrasi Kunjungan')
 
 @section('content')
 <div class="page-header">
@@ -10,7 +10,7 @@
       <li class="breadcrumb-item" aria-current="page">Registrasi</li>
     </ul>
     <div class="page-header-title">
-      <h2 class="mb-0">Registrasi Pasien</h2>
+      <h2 class="mb-0">Registrasi Kunjungan</h2>
     </div>
   </div>
 </div>

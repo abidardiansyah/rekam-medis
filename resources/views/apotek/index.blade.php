@@ -7,7 +7,7 @@
   <div class="page-block">
     <ul class="breadcrumb">
       <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="javascript: void(0)">Master Data</a></li>
+      <li class="breadcrumb-item"><a href="javascript: void(0)">Farmasi</a></li>
       <li class="breadcrumb-item" aria-current="page">Obat</li>
     </ul>
     <div class="page-header-title">
@@ -41,6 +41,7 @@
                 <th>Nama Obat</th>
                 <th>Kategori</th>
                 <th>Satuan</th>
+                <th>Golongan</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
@@ -49,6 +50,7 @@
                 <th><input type="text" name="search_nama_obat" placeholder="Cari nama..." class="form-control form-control-sm" value="{{ request('search_nama_obat') }}"></th>
                 <th><input type="text" name="search_kategori" placeholder="Cari kategori..." class="form-control form-control-sm" value="{{ request('search_kategori') }}"></th>
                 <th></th>
+                <th><input type="text" name="search_golongan" placeholder="Cari golongan..." class="form-control form-control-sm" value="{{ request('search_golongan') }}"></th>
                 <th>
                   <select name="search_status" class="form-select form-select-sm">
                     <option value="">Semua</option>
@@ -67,6 +69,7 @@
                 <td>{{ $apotek->nama_obat }}</td>
                 <td>{{ $apotek->kategori }}</td>
                 <td>{{ $apotek->satuan }}</td>
+                <td>{{ $apotek->golongan ?? '-' }}</td>
                 <td>
                   @if($apotek->status === 'tersedia')
                     <span class="text-success-500"><i class="fas fa-circle text-[10px] mr-2.5"></i> Tersedia</span>
@@ -83,7 +86,7 @@
                   <button type="button" class="w-8 h-8 rounded-xl inline-flex items-center justify-center btn-link-secondary" data-pc-toggle="modal" data-pc-target="#editModal{{ $apotek->id }}">
                     <i class="ti ti-edit text-xl leading-none"></i>
                   </button>
-                  <form action="{{ route('apotek.destroy', $apotek) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus?')">
+                  <form action="{{ route('obat.destroy', $apotek) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus?')">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="w-8 h-8 rounded-xl inline-flex items-center justify-center btn-link-secondary">
@@ -94,7 +97,7 @@
               </tr>
               @empty
               <tr>
-                <td colspan="6" class="text-center">Tidak ada data</td>
+                <td colspan="7" class="text-center">Tidak ada data</td>
               </tr>
               @endforelse
             </tbody>
@@ -143,7 +146,7 @@
         <h5 class="modal-title" style="font-size: 18px; font-weight: 600; margin: 0;">Tambah Obat</h5>
         <button type="button" class="btn-close" data-pc-modal-dismiss="#createModal" aria-label="Close"></button>
       </div>
-      <form action="{{ route('apotek.store') }}" method="POST">
+      <form action="{{ route('obat.store') }}" method="POST">
         @csrf
         <div class="modal-body" style="padding: 24px; max-height: 85vh; overflow-y: auto;">
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
@@ -158,11 +161,30 @@
               </div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Kategori <span class="text-danger">*</span></label>
-                <input type="text" name="kategori" class="form-control" style="border: none; border-bottom: 1px solid #E5E7EB; border-radius: 0; padding: 8px 0; height: 40px; font-size: 14px;" required>
+                <select name="kategori" class="form-select choices-select" data-search-placeholder="Cari kategori..." required>
+                  <option value="">Pilih Kategori</option>
+                  @foreach($kategoris as $item)
+                    <option value="{{ $item->name }}">{{ $item->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+              <div style="margin-bottom: 14px;">
+                <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Satuan <span class="text-danger">*</span></label>
+                <select name="satuan" class="form-select choices-select" data-search-placeholder="Cari satuan..." required>
+                  <option value="">Pilih Satuan</option>
+                  @foreach($satuans as $item)
+                    <option value="{{ $item->name }}">{{ $item->name }}</option>
+                  @endforeach
+                </select>
               </div>
               <div style="margin-bottom: 0;">
-                <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Satuan <span class="text-danger">*</span></label>
-                <input type="text" name="satuan" class="form-control" placeholder="Tablet, Kapsul, Botol, dll" style="border: none; border-bottom: 1px solid #E5E7EB; border-radius: 0; padding: 8px 0; height: 40px; font-size: 14px;" required>
+                <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Golongan</label>
+                <select name="golongan" class="form-select choices-select" data-search-placeholder="Cari golongan...">
+                  <option value="">Pilih Golongan</option>
+                  @foreach($golongans as $item)
+                    <option value="{{ $item->name }}">{{ $item->name }}</option>
+                  @endforeach
+                </select>
               </div>
             </div>
             <div>
@@ -176,7 +198,7 @@
               </div>
               <div style="margin-bottom: 0;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Status <span class="text-danger">*</span></label>
-                <select name="status" class="form-select" style="height: 40px; font-size: 14px; padding: 8px 12px;" required>
+                <select name="status" class="form-select choices-select" data-search-placeholder="Cari status..." required>
                   <option value="tersedia">Tersedia</option>
                   <option value="habis">Habis</option>
                   <option value="kadaluarsa">Kadaluarsa</option>
@@ -196,7 +218,8 @@
   </div>
 </div>
 
-<!-- View Modals -->
+<div id="modalsContainer">
+<!-- View & Edit Modals -->
 @foreach($apoteks as $apotek)
 <div class="modal fade" id="viewModal{{ $apotek->id }}" tabindex="-1" aria-hidden="true" data-pc-modal-show="false">
   <div class="modal-dialog modal-dialog-centered">
@@ -221,6 +244,10 @@
         <div class="mb-3">
           <label class="form-label fw-bold">Satuan</label>
           <p>{{ $apotek->satuan }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Golongan</label>
+          <p>{{ $apotek->golongan ?? '-' }}</p>
         </div>
         <div class="mb-3">
           <label class="form-label fw-bold">Tanggal Kadaluarsa</label>
@@ -258,7 +285,7 @@
         <h5 class="modal-title" style="font-size: 18px; font-weight: 600; margin: 0;">Edit Obat</h5>
         <button type="button" class="btn-close" data-pc-modal-dismiss="#editModal{{ $apotek->id }}" aria-label="Close"></button>
       </div>
-      <form action="{{ route('apotek.update', $apotek) }}" method="POST">
+      <form action="{{ route('obat.update', $apotek) }}" method="POST">
         @csrf
         @method('PUT')
         <div class="modal-body" style="padding: 24px; max-height: 85vh; overflow-y: auto;">
@@ -274,11 +301,39 @@
               </div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Kategori <span class="text-danger">*</span></label>
-                <input type="text" name="kategori" class="form-control" value="{{ $apotek->kategori }}" style="border: none; border-bottom: 1px solid #E5E7EB; border-radius: 0; padding: 8px 0; height: 40px; font-size: 14px;" required>
+                <select name="kategori" class="form-select choices-select" data-search-placeholder="Cari kategori..." required>
+                  <option value="">Pilih Kategori</option>
+                  @if($apotek->kategori && !$kategoris->contains('name', $apotek->kategori))
+                    <option value="{{ $apotek->kategori }}" selected>{{ $apotek->kategori }}</option>
+                  @endif
+                  @foreach($kategoris as $item)
+                    <option value="{{ $item->name }}" {{ $apotek->kategori === $item->name ? 'selected' : '' }}>{{ $item->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+              <div style="margin-bottom: 14px;">
+                <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Satuan <span class="text-danger">*</span></label>
+                <select name="satuan" class="form-select choices-select" data-search-placeholder="Cari satuan..." required>
+                  <option value="">Pilih Satuan</option>
+                  @if($apotek->satuan && !$satuans->contains('name', $apotek->satuan))
+                    <option value="{{ $apotek->satuan }}" selected>{{ $apotek->satuan }}</option>
+                  @endif
+                  @foreach($satuans as $item)
+                    <option value="{{ $item->name }}" {{ $apotek->satuan === $item->name ? 'selected' : '' }}>{{ $item->name }}</option>
+                  @endforeach
+                </select>
               </div>
               <div style="margin-bottom: 0;">
-                <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Satuan <span class="text-danger">*</span></label>
-                <input type="text" name="satuan" class="form-control" value="{{ $apotek->satuan }}" style="border: none; border-bottom: 1px solid #E5E7EB; border-radius: 0; padding: 8px 0; height: 40px; font-size: 14px;" required>
+                <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Golongan</label>
+                <select name="golongan" class="form-select choices-select" data-search-placeholder="Cari golongan...">
+                  <option value="">Pilih Golongan</option>
+                  @if($apotek->golongan && !$golongans->contains('name', $apotek->golongan))
+                    <option value="{{ $apotek->golongan }}" selected>{{ $apotek->golongan }}</option>
+                  @endif
+                  @foreach($golongans as $item)
+                    <option value="{{ $item->name }}" {{ $apotek->golongan === $item->name ? 'selected' : '' }}>{{ $item->name }}</option>
+                  @endforeach
+                </select>
               </div>
             </div>
             <div>
@@ -292,7 +347,7 @@
               </div>
               <div style="margin-bottom: 0;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Status <span class="text-danger">*</span></label>
-                <select name="status" class="form-select" style="height: 40px; font-size: 14px; padding: 8px 12px;" required>
+                <select name="status" class="form-select choices-select" data-search-placeholder="Cari status..." required>
                   <option value="tersedia" {{ $apotek->status === 'tersedia' ? 'selected' : '' }}>Tersedia</option>
                   <option value="habis" {{ $apotek->status === 'habis' ? 'selected' : '' }}>Habis</option>
                   <option value="kadaluarsa" {{ $apotek->status === 'kadaluarsa' ? 'selected' : '' }}>Kadaluarsa</option>
@@ -312,7 +367,9 @@
   </div>
 </div>
 @endforeach
+</div>
 
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     attachSearchListeners();
@@ -356,7 +413,7 @@ function performSearch(page = 1) {
     });
     formData.append('page', page);
     
-    fetch('{{ route("apotek.index") }}?' + formData.toString(), {
+    fetch('{{ route("obat.index") }}?' + formData.toString(), {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
@@ -367,7 +424,9 @@ function performSearch(page = 1) {
         const doc = parser.parseFromString(html, 'text/html');
         document.getElementById('tableContainer').innerHTML = doc.getElementById('tableContainer').innerHTML;
         document.getElementById('paginationContainer').innerHTML = doc.getElementById('paginationContainer').innerHTML;
-        
+        document.getElementById('modalsContainer').innerHTML = doc.getElementById('modalsContainer').innerHTML;
+
+        window.initSearchableSelects(document.getElementById('modalsContainer'));
         attachSearchListeners();
         attachPaginationListeners();
         
@@ -394,4 +453,5 @@ function attachPaginationListeners() {
     });
 }
 </script>
+@endpush
 @endsection

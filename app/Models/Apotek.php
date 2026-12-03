@@ -11,6 +11,7 @@ class Apotek extends Model
         'nama_obat',
         'kategori',
         'satuan',
+        'golongan',
         'tanggal_kadaluarsa',
         'deskripsi',
         'status'

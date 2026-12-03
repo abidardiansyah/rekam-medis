@@ -56,25 +56,23 @@
             <span class="pc-mtext">Dashboard</span>
           </a>
         </li>
-        <li class="pc-item pc-hasmenu {{ request()->is('dokter*') || request()->is('perawat*') || request()->is('pasien*') || request()->is('work-schedules*') ? 'active pc-trigger' : '' }}">
+        <li class="pc-item pc-hasmenu {{ request()->is('dokter*') || request()->is('perawat*') || request()->is('work-schedules*') ? 'active pc-trigger' : '' }}">
           <a href="#!" class="pc-link">
             <span class="pc-micon">
               <svg class="pc-icon">
                 <use xlink:href="#custom-document"></use>
               </svg>
             </span>
-            <span class="pc-mtext">Master Data</span>
+            <span class="pc-mtext">Tenaga Kesehatan</span>
             <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
           </a>
           <ul class="pc-submenu">
             <li class="pc-item {{ request()->is('dokter*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('dokter.index') }}">Dokter</a></li>
             <li class="pc-item {{ request()->is('perawat*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('perawat.index') }}">Perawat</a></li>
-            <li class="pc-item {{ request()->is('pasien*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('pasien.index') }}">Pasien</a></li>
             <li class="pc-item {{ request()->is('work-schedules*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('work-schedules.index') }}">Jadwal Dokter</a></li>
-            <li class="pc-item {{ request()->is('apotek*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('apotek.index') }}">Obat</a></li>
           </ul>
         </li>
-        <li class="pc-item pc-hasmenu {{ request()->is('registrasi*') || request()->is('antrean*') ? 'active pc-trigger' : '' }}">
+        <li class="pc-item pc-hasmenu {{ request()->is('registrasi*') || request()->is('pasien*') || request()->is('antrean*') ? 'active pc-trigger' : '' }}">
           <a href="#!" class="pc-link">
             <span class="pc-micon">
               <svg class="pc-icon">
@@ -85,8 +83,23 @@
             <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
           </a>
           <ul class="pc-submenu">
-            <li class="pc-item {{ request()->is('registrasi*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('registrasi.index') }}">Registrasi Pasien</a></li>
+            <li class="pc-item {{ request()->is('registrasi*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('registrasi.index') }}">Registrasi Kunjungan</a></li>
+            <li class="pc-item {{ request()->is('pasien*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('pasien.index') }}">Pasien</a></li>
             <li class="pc-item {{ request()->is('antrean-v2') ? 'active' : '' }}"><a class="pc-link" href="{{ route('antrean-v2.index') }}">Antrean V2</a></li>
+          </ul>
+        </li>
+        <li class="pc-item pc-hasmenu {{ request()->is('obat*') || request()->is('apotek*') ? 'active pc-trigger' : '' }}">
+          <a href="#!" class="pc-link">
+            <span class="pc-micon">
+              <svg class="pc-icon">
+                <use xlink:href="#custom-box-1"></use>
+              </svg>
+            </span>
+            <span class="pc-mtext">Farmasi</span>
+            <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
+          </a>
+          <ul class="pc-submenu">
+            <li class="pc-item {{ request()->is('obat*') || request()->is('apotek*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('obat.index') }}">Obat</a></li>
           </ul>
         </li>
         <li class="pc-item {{ request()->routeIs('rekam-medis.index') ? 'active' : '' }}">
@@ -97,6 +110,19 @@
               </svg>
             </span>
             <span class="pc-mtext">Rekam Medis</span>
+          </a>
+        </li>
+        <li class="pc-item pc-caption">
+          <label>Settings</label>
+        </li>
+        <li class="pc-item {{ request()->routeIs('master-data.index') ? 'active' : '' }}">
+          <a href="{{ route('master-data.index') }}" class="pc-link">
+            <span class="pc-micon">
+              <svg class="pc-icon">
+                <use xlink:href="#custom-layer"></use>
+              </svg>
+            </span>
+            <span class="pc-mtext">Master Data</span>
           </a>
         </li>
       </ul>

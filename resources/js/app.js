@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
-import AntreanScheduler from './components/AntreanScheduler.vue'
-import AntreanSchedulerV2 from './components/AntreanSchedulerV2.vue'
+import AntreanScheduler from '@/features/antrean/components/AntreanScheduler.vue'
+import AntreanSchedulerV2 from '@/features/antrean/components/AntreanSchedulerV2.vue'
 
 if (document.getElementById('antrean-scheduler')) {
     const app = createApp(AntreanScheduler, {

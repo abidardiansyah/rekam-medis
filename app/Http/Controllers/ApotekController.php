@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Apotek;
+use App\Models\ObatReference;
 use Illuminate\Http\Request;
 
 class ApotekController extends Controller
@@ -10,7 +11,7 @@ class ApotekController extends Controller
     public function index()
     {
         $query = Apotek::query();
-        
+
         if (request('search_nama_obat')) {
             $query->where('nama_obat', 'like', '%' . request('search_nama_obat') . '%');
         }
@@ -20,12 +21,21 @@ class ApotekController extends Controller
         if (request('search_kategori')) {
             $query->where('kategori', 'like', '%' . request('search_kategori') . '%');
         }
+        if (request('search_golongan')) {
+            $query->where('golongan', 'like', '%' . request('search_golongan') . '%');
+        }
         if (request('search_status')) {
             $query->where('status', request('search_status'));
         }
-        
+
         $apoteks = $query->latest()->paginate(10)->withQueryString();
-        return view('apotek.index', compact('apoteks'));
+
+        $references = ObatReference::orderBy('name')->get()->groupBy('type');
+        $kategoris = $references->get('kategori', collect());
+        $satuans = $references->get('satuan', collect());
+        $golongans = $references->get('golongan', collect());
+
+        return view('apotek.index', compact('apoteks', 'kategoris', 'satuans', 'golongans'));
     }
 
     public function store(Request $request)
@@ -35,6 +45,7 @@ class ApotekController extends Controller
             'nama_obat' => 'required|string',
             'kategori' => 'required|string',
             'satuan' => 'required|string',
+            'golongan' => 'nullable|string',
             'tanggal_kadaluarsa' => 'nullable|date',
             'deskripsi' => 'nullable|string',
             'status' => 'required|in:tersedia,habis,kadaluarsa',
@@ -42,7 +53,7 @@ class ApotekController extends Controller
 
         Apotek::create($validated);
 
-        return redirect()->route('apotek.index')->with('success', 'Data obat berhasil ditambahkan');
+        return redirect()->route('obat.index')->with('success', 'Data obat berhasil ditambahkan');
     }
 
     public function update(Request $request, Apotek $apotek)
@@ -52,19 +63,20 @@ class ApotekController extends Controller
             'nama_obat' => 'required|string',
             'kategori' => 'required|string',
             'satuan' => 'required|string',
+            'golongan' => 'nullable|string',
             'tanggal_kadaluarsa' => 'nullable|date',
             'deskripsi' => 'nullable|string',
-            'status' => 'required|in:tersedia,habis,kadaluarsa'
+            'status' => 'required|in:tersedia,habis,kadaluarsa',
         ]);
 
         $apotek->update($validated);
 
-        return redirect()->route('apotek.index')->with('success', 'Data obat berhasil diupdate');
+        return redirect()->route('obat.index')->with('success', 'Data obat berhasil diupdate');
     }
 
     public function destroy(Apotek $apotek)
     {
         $apotek->delete();
-        return redirect()->route('apotek.index')->with('success', 'Data obat berhasil dihapus');
+        return redirect()->route('obat.index')->with('success', 'Data obat berhasil dihapus');
     }
 }

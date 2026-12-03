@@ -193,7 +193,7 @@
               </div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Status <span class="text-danger">*</span></label>
-                <select name="status" class="form-select" style="height: 40px; font-size: 14px; padding: 8px 12px;" required>
+                <select name="status" class="form-select choices-select" data-search-placeholder="Cari status..." required>
                   <option value="aktif">Aktif</option>
                   <option value="nonaktif">Nonaktif</option>
                 </select>
@@ -259,7 +259,7 @@
               </div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Status <span class="text-danger">*</span></label>
-                <select name="status" class="form-select" style="height: 40px; font-size: 14px; padding: 8px 12px;" required>
+                <select name="status" class="form-select choices-select" data-search-placeholder="Cari status..." required>
                   <option value="aktif" {{ $dokter->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
                   <option value="nonaktif" {{ $dokter->status === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                 </select>

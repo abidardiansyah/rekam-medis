@@ -38,7 +38,7 @@
               
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500;">Staff Type <span class="text-danger">*</span></label>
-                <select name="staff_type" id="staffType" class="form-select @error('staff_type') is-invalid @enderror" style="height: 40px; font-size: 14px; width: 100%; padding: 8px 12px; line-height: 1.5;" required>
+                <select name="staff_type" id="staffType" class="form-select choices-select @error('staff_type') is-invalid @enderror" data-search-placeholder="Cari tipe staff..." required>
                   <option value="">Select Type</option>
                   <option value="dokter">Dokter</option>
                   <option value="perawat">Perawat</option>
@@ -50,7 +50,7 @@
 
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500;">Staff <span class="text-danger">*</span></label>
-                <select name="staff_id" id="staffSelect" class="form-select @error('staff_id') is-invalid @enderror" style="height: 40px; font-size: 14px; width: 100%; padding: 8px 12px; line-height: 1.5;" required>
+                <select name="staff_id" id="staffSelect" class="form-select choices-select @error('staff_id') is-invalid @enderror" data-search-placeholder="Cari staff..." required>
                   <option value="">Select Staff</option>
                 </select>
                 @error('staff_id')
@@ -105,7 +105,7 @@
 
               <div style="margin-bottom: 16px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500;">Status <span class="text-danger">*</span></label>
-                <select name="status" class="form-select @error('status') is-invalid @enderror" style="height: 40px; font-size: 14px; width: 100%; padding: 8px 12px; line-height: 1.5;" required>
+                <select name="status" class="form-select choices-select @error('status') is-invalid @enderror" data-search-placeholder="Cari status..." required>
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
                 </select>
@@ -129,7 +129,7 @@
             <h5 style="margin: 0; font-size: 15px; font-weight: 600;">Current Assignments</h5>
           </div>
           <div class="card-body" style="padding: 20px; overflow-x: auto;">
-            <div class="table-responsive">
+            <div class="table-responsive" id="tableContainer">
               <table class="table table-hover" style="margin-bottom: 0; width: 100%;">
                 <thead>
                   <tr>
@@ -137,6 +137,12 @@
                     <th style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #E5E7EB;">Day</th>
                     <th style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #E5E7EB;">Room</th>
                     <th style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #E5E7EB; text-align: center; width: 80px;">Action</th>
+                  </tr>
+                  <tr>
+                    <th style="padding: 8px 12px;"><input type="text" name="search_staff" placeholder="Cari staff..." class="form-control form-control-sm" value="{{ request('search_staff') }}"></th>
+                    <th style="padding: 8px 12px;"><input type="text" name="search_day" placeholder="Cari hari..." class="form-control form-control-sm" value="{{ request('search_day') }}"></th>
+                    <th style="padding: 8px 12px;"><input type="text" name="search_room" placeholder="Cari ruang..." class="form-control form-control-sm" value="{{ request('search_room') }}"></th>
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -182,6 +188,35 @@
                 </tbody>
               </table>
             </div>
+            <div id="paginationContainer">
+            @if($assignments->hasPages())
+            <div class="mt-4 flex justify-end">
+              <nav aria-label="Page navigation">
+                <ul class="flex *:*:inline-block *:*:px-3 *:*:py-1.5 *:border *:border-theme-border *:dark:border-themedark-border hover:*:bg-secondary-300/10">
+                  @if($assignments->onFirstPage())
+                    <li class="ltr:rounded-l-lg rtl:rounded-r-lg select-none !bg-secondary-500/10"><span>Previous</span></li>
+                  @else
+                    <li class="ltr:rounded-l-lg rtl:rounded-r-lg"><a href="{{ $assignments->previousPageUrl() }}">Previous</a></li>
+                  @endif
+
+                  @foreach($assignments->getUrlRange(1, $assignments->lastPage()) as $page => $url)
+                    @if($page == $assignments->currentPage())
+                      <li class="!bg-primary-500 !text-white !border-primary-500"><span>{{ $page }}</span></li>
+                    @else
+                      <li><a href="{{ $url }}">{{ $page }}</a></li>
+                    @endif
+                  @endforeach
+
+                  @if($assignments->hasMorePages())
+                    <li class="ltr:rounded-r-lg rtl:rounded-l-lg"><a href="{{ $assignments->nextPageUrl() }}">Next</a></li>
+                  @else
+                    <li class="ltr:rounded-r-lg rtl:rounded-l-lg select-none !bg-secondary-500/10"><span>Next</span></li>
+                  @endif
+                </ul>
+              </nav>
+            </div>
+            @endif
+            </div>
           </div>
         </div>
       </div>
@@ -219,6 +254,78 @@ document.getElementById('staffType').addEventListener('change', function() {
     option.textContent = staff.nama + (staff.spesialisasi ? ` - ${staff.spesialisasi}` : '');
     staffSelect.appendChild(option);
   });
+
+  if (window.refreshSearchableSelect) {
+    window.refreshSearchableSelect(staffSelect);
+  }
 });
+
+let searchTimeout;
+document.addEventListener('DOMContentLoaded', function() {
+  attachSearchListeners();
+  attachPaginationListeners();
+});
+
+function attachSearchListeners() {
+  document.querySelectorAll('input[name^="search_"]').forEach(element => {
+    element.addEventListener('input', function() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        performSearch(1);
+      }, 300);
+    });
+  });
+}
+
+function attachPaginationListeners() {
+  document.querySelectorAll('#paginationContainer a').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const url = new URL(this.href);
+      const page = url.searchParams.get('page') || 1;
+      performSearch(page);
+    });
+  });
+}
+
+function performSearch(page = 1) {
+  const activeElement = document.activeElement;
+  const focusName = activeElement ? activeElement.name : null;
+  const cursorPosition = activeElement && activeElement.selectionStart ? activeElement.selectionStart : null;
+
+  const formData = new URLSearchParams();
+  document.querySelectorAll('input[name^="search_"]').forEach(element => {
+    if (element.value) {
+      formData.append(element.name, element.value);
+    }
+  });
+  formData.append('page', page);
+
+  fetch('{{ route("work-schedules.assign", $workSchedule) }}?' + formData.toString(), {
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest'
+    }
+  })
+  .then(response => response.text())
+  .then(html => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    document.getElementById('tableContainer').innerHTML = doc.getElementById('tableContainer').innerHTML;
+    document.getElementById('paginationContainer').innerHTML = doc.getElementById('paginationContainer').innerHTML;
+
+    attachSearchListeners();
+    attachPaginationListeners();
+
+    if (focusName) {
+      const elementToFocus = document.querySelector(`[name="${focusName}"]`);
+      if (elementToFocus) {
+        elementToFocus.focus();
+        if (cursorPosition !== null && elementToFocus.setSelectionRange) {
+          elementToFocus.setSelectionRange(cursorPosition, cursorPosition);
+        }
+      }
+    }
+  });
+}
 </script>
 @endsection

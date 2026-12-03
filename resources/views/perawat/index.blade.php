@@ -83,9 +83,9 @@
                   @endif
                 </td>
                 <td>
-                  <a href="{{ route('perawat.show', $perawat->id) }}" class="w-8 h-8 rounded-xl inline-flex items-center justify-center btn-link-secondary">
+                  <button type="button" class="w-8 h-8 rounded-xl inline-flex items-center justify-center btn-link-secondary" data-pc-toggle="modal" data-pc-target="#viewModal{{ $perawat->id }}">
                     <i class="ti ti-eye text-xl leading-none"></i>
-                  </a>
+                  </button>
                   <a href="{{ route('perawat.edit', $perawat->id) }}" class="w-8 h-8 rounded-xl inline-flex items-center justify-center btn-link-secondary">
                     <i class="ti ti-edit text-xl leading-none"></i>
                   </a>
@@ -177,7 +177,7 @@
               </div>
               <div style="margin-bottom: 0;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Status <span class="text-danger">*</span></label>
-                <select name="status" class="form-select" style="height: 40px; font-size: 14px; padding: 8px 12px;" required>
+                <select name="status" class="form-select choices-select" data-search-placeholder="Cari status..." required>
                   <option value="aktif">Aktif</option>
                   <option value="nonaktif">Nonaktif</option>
                 </select>
@@ -194,6 +194,62 @@
       </form>
     </div>
   </div>
+</div>
+
+<div id="viewModalsContainer">
+@foreach($perawats as $perawat)
+<!-- View Modal -->
+<div class="modal fade" id="viewModal{{ $perawat->id }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+    <div class="modal-content">
+      <div class="modal-header" style="padding: 18px 24px; border-bottom: 1px solid #E5E7EB;">
+        <h5 class="modal-title" style="font-size: 18px; font-weight: 600; margin: 0;">Detail Perawat</h5>
+        <button type="button" class="btn-close" data-pc-modal-dismiss="#viewModal{{ $perawat->id }}" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="padding: 32px 24px;">
+        <div style="text-align: center; margin-top: 12px;">
+          <div style="display: inline-flex; margin: 0 auto; justify-content: center;">
+            <img class="rounded-circle" src="{{ asset('assets/images/user/avatar-2.jpg') }}" alt="Foto Perawat" style="width: 80px; height: 80px; object-fit: cover;" />
+          </div>
+          <h5 style="margin-bottom: 4px; margin-top: 16px; font-size: 18px; font-weight: 600;">{{ $perawat->nama }}</h5>
+          <p style="color: #6B7280; font-size: 14px; margin-bottom: 0;">Perawat</p>
+          <hr style="margin: 16px 0; border-color: rgba(107, 114, 128, 0.1);" />
+
+          <div style="display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 12px;">
+            <i class="ti ti-mail" style="font-size: 18px; color: #6B7280;"></i>
+            <p style="margin-bottom: 0; font-size: 14px; text-align: left;">{{ $perawat->email ?? '-' }}</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 12px;">
+            <i class="ti ti-phone" style="font-size: 18px; color: #6B7280;"></i>
+            <p style="margin-bottom: 0; font-size: 14px; text-align: left;">{{ $perawat->telepon ?? '-' }}</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 12px;">
+            <i class="ti ti-id" style="font-size: 18px; color: #6B7280;"></i>
+            <p style="margin-bottom: 0; font-size: 14px; text-align: left;">{{ $perawat->no_str ?? '-' }}</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 12px;">
+            <i class="ti ti-map-pin" style="font-size: 18px; color: #6B7280;"></i>
+            <p style="margin-bottom: 0; font-size: 14px; text-align: left;">{{ $perawat->alamat ?? '-' }}</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; width: 100%;">
+            <i class="ti ti-circle-check" style="font-size: 18px; color: #6B7280;"></i>
+            <p style="margin-bottom: 0; font-size: 14px; text-align: left;">
+              @if($perawat->status === 'aktif')
+                <span class="badge bg-success" style="font-size: 12px; padding: 4px 8px;">Aktif</span>
+              @else
+                <span class="badge bg-secondary" style="font-size: 12px; padding: 4px 8px;">Nonaktif</span>
+              @endif
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding: 16px 24px; border-top: 1px solid #E5E7EB; display: flex; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" data-pc-modal-dismiss="#viewModal{{ $perawat->id }}" style="padding: 8px 16px; font-size: 14px;">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+@endforeach
 </div>
 
 <script>
@@ -238,6 +294,7 @@ function performSearch(page = 1) {
         const doc = parser.parseFromString(html, 'text/html');
         document.getElementById('tableContainer').innerHTML = doc.getElementById('tableContainer').innerHTML;
         document.getElementById('paginationContainer').innerHTML = doc.getElementById('paginationContainer').innerHTML;
+        document.getElementById('viewModalsContainer').innerHTML = doc.getElementById('viewModalsContainer').innerHTML;
         
         attachSearchListeners();
         attachPaginationListeners();

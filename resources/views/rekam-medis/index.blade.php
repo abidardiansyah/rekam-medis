@@ -302,7 +302,7 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                         <div>
                             <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">Dokter *</label>
-                            <select name="dokter_id" required style="width: 100%; padding: 10px 12px; border: none; border-bottom: 2px solid #E5E7EB; font-size: 14px; outline: none;">
+                            <select name="dokter_id" class="form-select choices-select" data-search-placeholder="Cari dokter..." required>
                                 <option value="">Pilih Dokter</option>
                             </select>
                         </div>
@@ -382,7 +382,7 @@
                     </div>
                     <div style="margin-top: 20px;">
                         <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">Status *</label>
-                        <select name="status" required style="width: 100%; padding: 10px 12px; border: none; border-bottom: 2px solid #E5E7EB; font-size: 14px; outline: none;">
+                        <select name="status" class="form-select choices-select" data-search-placeholder="Cari status..." required>
                             <option value="draft">Draft</option>
                             <option value="completed">Selesai</option>
                             <option value="reviewed">Ditinjau</option>
@@ -607,6 +607,9 @@ async function selectPatient(id, name, rm) {
     const uniqueDoctors = [...new Set(data.records.map(r => r.dokter?.nama).filter(Boolean))];
     const doctorSelect = document.getElementById('filterDoctor');
     doctorSelect.innerHTML = '<option value="">Semua Dokter</option>' + uniqueDoctors.map(d => `<option value="${d}">${d}</option>`).join('');
+    if (window.refreshSearchableSelect) {
+        window.refreshSearchableSelect(doctorSelect);
+    }
     
     renderRecords();
     
@@ -782,6 +785,9 @@ async function openAddRecordModal() {
     const dokterSelect = document.querySelector('#addRecordForm select[name="dokter_id"]');
     dokterSelect.innerHTML = '<option value="">Pilih Dokter</option>' + 
         dokters.map(d => `<option value="${d.id}">${d.nama} - ${d.spesialisasi}</option>`).join('');
+    if (window.refreshSearchableSelect) {
+        window.refreshSearchableSelect(dokterSelect);
+    }
     
     // Set today's date
     document.querySelector('#addRecordForm input[name="tanggal_kunjungan"]').valueAsDate = new Date();
@@ -863,7 +869,7 @@ function renderObatItems() {
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 12px;">
                 <div>
                     <label style="display: block; font-size: 12px; color: #6B7280; margin-bottom: 4px;">Nama Obat</label>
-                    <select onchange="updateObatItem(${item.id}, 'obat_id', this.value)" style="width: 100%; padding: 8px; border: 1px solid #E5E7EB; border-radius: 4px; font-size: 14px;">
+                    <select onchange="updateObatItem(${item.id}, 'obat_id', this.value)" class="form-select" data-search-placeholder="Cari obat...">
                         <option value="">Pilih Obat</option>
                         ${masterObats.map(obat => `<option value="${obat.id}" ${item.obat_id == obat.id ? 'selected' : ''}>${obat.nama_obat} (${obat.satuan})</option>`).join('')}
                     </select>

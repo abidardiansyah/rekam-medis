@@ -1,76 +1,70 @@
-# Sistem Rekam Medis
+# Dentalio — Sistem Rekam Medis & Antrean Klinik
 
-Aplikasi manajemen rekam medis dengan fitur Timeline Antrean menggunakan Laravel 11 dan Vue 3.
+Aplikasi manajemen klinik dan rekam medis berbasis **Laravel 13**, **Vue 3**, **Tailwind CSS v4**, dan **Vite 8**.
 
-## Tech Stack
+## Fitur Utama
 
-- **Backend:** Laravel 11
-- **Frontend:** Vue 3 + Vite
-- **Database:** SQLite
-- **UI Template:** Able Pro Tailwind
-- **HTTP Client:** Axios
+- Autentikasi & Dashboard ringkasan operasional klinik
+- Master Data: Dokter, Perawat, Pasien, Jadwal Dokter, Apotek & Obat
+- Operasional: Registrasi pasien, Antrean (V1 & V2 timeline scheduler), Work Schedule & penugasan, Rekam Medis
 
-## Features
+## Struktur Folder
 
-### Master Data
-- Manajemen Dokter (dengan foto)
-- Manajemen Perawat
-- Manajemen Pasien
-- Jadwal Dokter (per hari & shift)
+```text
+app/
+  Http/
+    Controllers/          # Web & AJAX API controllers
+    Requests/             # FormRequest validation
+  Models/                 # Eloquent models
+  Providers/
+database/
+  factories/
+  migrations/
+  seeders/
+resources/
+  css/app.css             # Tailwind CSS v4 entry
+  js/
+    app.js                # Vue 3 mount entry
+    features/
+      antrean/components/ # Komponen Vue fitur antrean (alias @/)
+  views/                  # Blade templates per domain
+routes/
+  web.php                 # Web & AJAX routes (route-cache safe, tanpa closure)
+tests/
+  Feature/
+  Unit/
+nginx/default.conf        # Konfigurasi Nginx + PHP-FPM
+Dockerfile                # Multi-stage production image
+compose.yaml              # Docker Compose (app + web)
+pint.json                 # Konfigurasi Laravel Pint
+```
 
-### Registrasi Pasien
-- Form registrasi dengan AJAX
-- Auto-load jadwal dokter
-- Validasi real-time
+## Menjalankan Secara Lokal
 
-### Antrean V2 - Timeline Scheduler
-- **Day View:** Timeline horizontal dengan dokter di baris vertikal, jam di kolom horizontal
-- **Month View:** Calendar grid dengan max 3 appointments per tanggal
-- Dynamic data filtering berdasarkan tanggal
-- Color coding: Kuning (menunggu), Biru (dipanggil), Hijau (selesai)
-- Empty state untuk shift tanpa dokter
-
-## Installation
-
-```bash
-# Clone repository
-git clone git@github.com:abidardiansyah/rekam-medis.git
-cd rekam-medis
-
-# Install dependencies
+```sh
 composer install
-npm install
-
-# Setup environment
 cp .env.example .env
 php artisan key:generate
-
-# Setup database
-touch database/database.sqlite
 php artisan migrate --seed
-
-# Build assets
+npm install
 npm run build
-
-# Start server
 php artisan serve
 ```
 
-## Default Login
+## Perintah Penting
 
-- Email: `admin@rekammedis.com`
-- Password: `password`
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Menjalankan Vite dev server |
+| `npm run build` | Build aset frontend ke `public/build` |
+| `php artisan test` | Menjalankan seluruh test PHPUnit |
+| `./vendor/bin/pint --test` | Mengecek formatting PHP (Laravel Pint) |
+| `php artisan route:cache` | Memastikan seluruh route bisa di-cache untuk production |
 
-## Development
+## Deployment Docker
 
-```bash
-# Run dev server
-php artisan serve
-
-# Run Vite dev server (in separate terminal)
-npm run dev
+```sh
+docker compose up --build -d
 ```
 
-## License
-
-Proprietary
+Aplikasi akan tersedia di `http://localhost:8080`.

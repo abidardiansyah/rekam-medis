@@ -16,6 +16,12 @@ class WorkScheduleController extends Controller
         return view('work-schedules.index', compact('schedules'));
     }
 
+    public function master()
+    {
+        $schedules = WorkSchedule::withCount('assignments')->get();
+        return view('master-data.jadwal', compact('schedules'));
+    }
+
     public function create()
     {
         return view('work-schedules.create');
@@ -35,7 +41,7 @@ class WorkScheduleController extends Controller
 
         WorkSchedule::create($validated);
 
-        return redirect()->route('work-schedules.index')->with('success', 'Work schedule created successfully');
+        return redirect()->route('master-jadwal.index')->with('success', 'Work schedule created successfully');
     }
 
     public function edit(WorkSchedule $workSchedule)
@@ -57,21 +63,44 @@ class WorkScheduleController extends Controller
 
         $workSchedule->update($validated);
 
-        return redirect()->route('work-schedules.index')->with('success', 'Work schedule updated successfully');
+        return redirect()->route('master-jadwal.index')->with('success', 'Work schedule updated successfully');
     }
 
     public function destroy(WorkSchedule $workSchedule)
     {
         $workSchedule->delete();
-        return redirect()->route('work-schedules.index')->with('success', 'Work schedule deleted successfully');
+        return redirect()->route('master-jadwal.index')->with('success', 'Work schedule deleted successfully');
     }
 
     public function assign(Request $request, WorkSchedule $workSchedule)
     {
         $dokters = Dokter::where('status', 'aktif')->get();
         $perawats = Perawat::where('status', 'aktif')->get();
-        $assignments = $workSchedule->assignments()->with('assignable')->get();
-        
+
+        $query = $workSchedule->assignments()->with('assignable');
+
+        if ($request->filled('search_staff')) {
+            $searchStaff = $request->search_staff;
+            $query->whereHasMorph('assignable', [Dokter::class, Perawat::class], function ($q, $type) use ($searchStaff) {
+                $q->where(function ($sub) use ($searchStaff, $type) {
+                    $sub->where('nama', 'like', "%{$searchStaff}%");
+                    if ($type === Dokter::class) {
+                        $sub->orWhere('spesialisasi', 'like', "%{$searchStaff}%");
+                    }
+                });
+            });
+        }
+
+        if ($request->filled('search_day')) {
+            $query->where('day_of_week', 'like', '%' . $request->search_day . '%');
+        }
+
+        if ($request->filled('search_room')) {
+            $query->where('room', 'like', '%' . $request->search_room . '%');
+        }
+
+        $assignments = $query->paginate(10)->withQueryString();
+
         return view('work-schedules.assign', compact('workSchedule', 'dokters', 'perawats', 'assignments'));
     }
 

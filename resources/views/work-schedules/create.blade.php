@@ -75,7 +75,7 @@
 
           <div class="mb-3">
             <label class="form-label">Status <span class="text-danger">*</span></label>
-            <select name="status" class="form-select @error('status') is-invalid @enderror" required>
+            <select name="status" class="form-select choices-select @error('status') is-invalid @enderror" data-search-placeholder="Cari status..." required>
               <option value="active" {{ old('status') === 'active' ? 'selected' : '' }}>Active</option>
               <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
             </select>

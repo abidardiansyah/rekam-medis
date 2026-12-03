@@ -2,6 +2,19 @@
 
 @section('title', 'Registrasi Baru')
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/plugins/flatpickr.min.css') }}">
+<style>
+.flatpickr-time input {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+}
+.flatpickr-calendar.hasTime {
+  width: 280px !important;
+}
+</style>
+@endpush
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
@@ -56,14 +69,14 @@
                   <div class="col-span-12 sm:col-span-6">
                     <div class="mb-3">
                       <label class="form-label">Jam Mulai *</label>
-                      <input type="time" name="jam_mulai" id="jamMulai" class="form-control" required step="60">
+                      <input type="text" name="jam_mulai" id="jamMulai" class="form-control" required placeholder="Select time">
                       <small class="text-muted" id="jamMulaiHint"></small>
                     </div>
                   </div>
                   <div class="col-span-12 sm:col-span-6">
                     <div class="mb-3">
                       <label class="form-label">Jam Selesai *</label>
-                      <input type="time" name="jam_selesai" id="jamSelesai" class="form-control" required step="60">
+                      <input type="text" name="jam_selesai" id="jamSelesai" class="form-control" required placeholder="Select time">
                       <small class="text-muted" id="jamSelesaiHint"></small>
                     </div>
                   </div>
@@ -234,6 +247,9 @@ function loadBookedSlots() {
             // Show time booking container
             document.getElementById('timeBookingContainer').style.display = 'block';
             
+            // Initialize time pickers
+            initTimePickers();
+            
             // Set min/max for time inputs
             document.getElementById('jamMulai').min = shiftStart;
             document.getElementById('jamMulai').max = shiftEnd;
@@ -258,7 +274,10 @@ function updateTimeHints() {
     if (bookedSlots.length === 0) {
         jamMulaiHint.textContent = `Tersedia: ${shiftStart} - ${shiftEnd}`;
     } else {
-        jamMulaiHint.textContent = `Shift: ${shiftStart} - ${shiftEnd} | ${bookedSlots.length} booking aktif`;
+        // Find last booking end time
+        const sortedSlots = [...bookedSlots].sort((a, b) => timeToMinutes(b.end) - timeToMinutes(a.end));
+        const lastBookingEnd = sortedSlots[0].end;
+        jamMulaiHint.textContent = `Booking tersedia mulai: ${lastBookingEnd}`;
     }
     
     jamSelesaiHint.textContent = 'Pilih jam mulai terlebih dahulu';
@@ -330,20 +349,18 @@ document.getElementById('jamMulai').addEventListener('change', function() {
         return;
     }
     
-    // Check if start time conflicts with existing bookings
     const startMinutes = timeToMinutes(jamMulai);
-    let conflictFound = false;
     
-    for (let booking of bookedSlots) {
-        const bookingStart = timeToMinutes(booking.start);
-        const bookingEnd = timeToMinutes(booking.end);
+    // Find last booking end time
+    if (bookedSlots.length > 0) {
+        const sortedSlots = [...bookedSlots].sort((a, b) => timeToMinutes(b.end) - timeToMinutes(a.end));
+        const lastBookingEnd = timeToMinutes(sortedSlots[0].end);
         
-        if (startMinutes >= bookingStart && startMinutes < bookingEnd) {
-            conflictFound = true;
-            const nextAvailable = minutesToTime(bookingEnd);
-            warningDiv.innerHTML = `<i class="ti ti-alert-circle"></i> Waktu ${jamMulai} sudah dibooking (${booking.start} - ${booking.end}). Waktu tersedia berikutnya: ${nextAvailable}`;
+        // Check if start time is before last booking end
+        if (startMinutes < lastBookingEnd) {
+            const nextAvailable = minutesToTime(lastBookingEnd);
+            warningDiv.innerHTML = `<i class="ti ti-alert-circle"></i> Waktu ${jamMulai} tidak tersedia. Booking hanya bisa dilakukan setelah pasien terakhir selesai. Waktu tersedia: ${nextAvailable}`;
             warningDiv.style.display = 'block';
-            this.value = '';
             document.getElementById('submitBtn').disabled = true;
             return;
         }
@@ -351,16 +368,8 @@ document.getElementById('jamMulai').addEventListener('change', function() {
     
     warningDiv.style.display = 'none';
     
-    // Find next booking after start time to set max end time
-    let maxEndTime = shiftEnd;
-    for (let booking of bookedSlots) {
-        const bookingStart = timeToMinutes(booking.start);
-        if (bookingStart > startMinutes) {
-            maxEndTime = booking.start;
-            break;
-        }
-    }
-    
+    // Set max end time to shift end
+    const maxEndTime = shiftEnd;
     jamSelesaiHint.textContent = `Maksimal: ${maxEndTime}`;
     document.getElementById('jamSelesai').max = maxEndTime;
     
@@ -396,10 +405,24 @@ function validateEndTime() {
         return;
     }
     
-    // Check conflict
-    const conflict = checkTimeConflict(jamMulai, jamSelesai);
-    if (conflict) {
-        warningDiv.innerHTML = `<i class="ti ti-alert-circle"></i> Waktu booking bertabrakan dengan booking lain (${conflict.start} - ${conflict.end})`;
+    // Check if start time is after last booking
+    if (bookedSlots.length > 0) {
+        const sortedSlots = [...bookedSlots].sort((a, b) => timeToMinutes(b.end) - timeToMinutes(a.end));
+        const lastBookingEnd = timeToMinutes(sortedSlots[0].end);
+        
+        if (startMinutes < lastBookingEnd) {
+            const nextAvailable = minutesToTime(lastBookingEnd);
+            warningDiv.innerHTML = `<i class="ti ti-alert-circle"></i> Booking hanya bisa dilakukan setelah pasien terakhir selesai (${nextAvailable})`;
+            warningDiv.style.display = 'block';
+            submitBtn.disabled = true;
+            return;
+        }
+    }
+    
+    // Check if end time exceeds shift end
+    const shiftEndMinutes = timeToMinutes(shiftEnd);
+    if (endMinutes > shiftEndMinutes) {
+        warningDiv.innerHTML = `<i class="ti ti-alert-circle"></i> Jam selesai tidak boleh melebihi jam shift (${shiftEnd})`;
         warningDiv.style.display = 'block';
         submitBtn.disabled = true;
         return;
@@ -424,5 +447,38 @@ function toggleShift(shiftId) {
         icon.classList.add('ti-chevron-right');
     }
 }
+</script>
+
+<script src="{{ asset('assets/js/plugins/flatpickr.min.js') }}"></script>
+<script>
+// Initialize Flatpickr when timeBookingContainer is shown
+let jamMulaiPicker, jamSelesaiPicker;
+
+function initTimePickers() {
+    if (!jamMulaiPicker) {
+        jamMulaiPicker = flatpickr("#jamMulai", {
+            enableTime: true,
+            noCalendar: true,
+            time_24hr: true,
+            dateFormat: "H:i",
+            onChange: function(selectedDates, dateStr, instance) {
+                document.getElementById('jamMulai').dispatchEvent(new Event('change'));
+            }
+        });
+    }
+    
+    if (!jamSelesaiPicker) {
+        jamSelesaiPicker = flatpickr("#jamSelesai", {
+            enableTime: true,
+            noCalendar: true,
+            time_24hr: true,
+            dateFormat: "H:i",
+            onChange: function(selectedDates, dateStr, instance) {
+                document.getElementById('jamSelesai').dispatchEvent(new Event('change'));
+            }
+        });
+    }
+}
+</script>
 </script>
 @endsection

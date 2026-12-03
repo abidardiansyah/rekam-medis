@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="{{ asset('assets/fonts/fontawesome.css') }}" />
   <link rel="stylesheet" href="{{ asset('assets/fonts/material.css') }}" />
   <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" id="main-style-link" />
+  @stack('styles')
 </head>
 <body>
   <div class="loader-bg fixed inset-0 bg-white dark:bg-themedark-cardbg z-[1034]">

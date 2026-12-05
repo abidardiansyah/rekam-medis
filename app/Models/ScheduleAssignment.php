@@ -14,9 +14,15 @@ class ScheduleAssignment extends Model
         'assignable_id',
         'day_of_week',
         'room',
+        'poli_id',
         'quota',
         'status'
     ];
+
+    public function poli(): BelongsTo
+    {
+        return $this->belongsTo(Poli::class);
+    }
 
     public function workSchedule(): BelongsTo
     {

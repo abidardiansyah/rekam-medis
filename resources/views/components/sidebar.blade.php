@@ -72,7 +72,7 @@
             <li class="pc-item {{ request()->is('work-schedules*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('work-schedules.index') }}">Jadwal Dokter</a></li>
           </ul>
         </li>
-        <li class="pc-item pc-hasmenu {{ request()->is('registrasi*') || request()->is('pasien*') || request()->is('antrean*') ? 'active pc-trigger' : '' }}">
+        <li class="pc-item pc-hasmenu {{ request()->is('registrasi*', 'pasien*', 'antrean*', 'display-antrean') ? 'active pc-trigger' : '' }}">
           <a href="#!" class="pc-link">
             <span class="pc-micon">
               <svg class="pc-icon">
@@ -86,6 +86,7 @@
             <li class="pc-item {{ request()->is('registrasi*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('registrasi.index') }}">Registrasi Kunjungan</a></li>
             <li class="pc-item {{ request()->is('pasien*') ? 'active' : '' }}"><a class="pc-link" href="{{ route('pasien.index') }}">Pasien</a></li>
             <li class="pc-item {{ request()->is('antrean-v2') ? 'active' : '' }}"><a class="pc-link" href="{{ route('antrean-v2.index') }}">Antrean V2</a></li>
+            <li class="pc-item {{ request()->routeIs('display-antrean') ? 'active' : '' }}"><a class="pc-link" href="{{ route('display-antrean') }}" target="_blank" rel="noopener">Display Antrean</a></li>
           </ul>
         </li>
         <li class="pc-item pc-hasmenu {{ request()->is('obat*') || request()->is('apotek*') ? 'active pc-trigger' : '' }}">

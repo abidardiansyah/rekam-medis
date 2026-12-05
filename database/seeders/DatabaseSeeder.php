@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             WorkScheduleSeeder::class,
+            SpesialisasiSeeder::class,
+            PoliSeeder::class,
             DokterSeeder::class,
             PerawatSeeder::class,
             PasienSeeder::class,

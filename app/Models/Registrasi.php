@@ -10,6 +10,8 @@ class Registrasi extends Model
     protected $fillable = [
         'no_registrasi',
         'no_antrean',
+        'poli_id',
+        'urutan_antrean',
         'pasien_id',
         'dokter_id',
         'jadwal_dokter_id',
@@ -23,6 +25,11 @@ class Registrasi extends Model
         'jenis_kunjungan',
         'status'
     ];
+
+    public function poli(): BelongsTo
+    {
+        return $this->belongsTo(Poli::class);
+    }
 
     public function pasien(): BelongsTo
     {

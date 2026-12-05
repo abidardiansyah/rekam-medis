@@ -4,16 +4,58 @@ namespace App\Http\Controllers;
 
 use App\Models\Registrasi;
 use App\Models\Dokter;
+use App\Models\Poli;
+use Illuminate\Support\Facades\DB;
 use App\Models\WorkSchedule;
 use Illuminate\Http\Request;
 
 class AntreanV2Controller extends Controller
 {
+    public function issue(Request $request, Registrasi $registrasi)
+    {
+        $input = $request->validate(['poli_id' => 'required|integer|exists:polis,id']);
+        return DB::transaction(function () use ($registrasi, $input) {
+            $visit = Registrasi::lockForUpdate()->findOrFail($registrasi->id);
+            abort_unless($visit->status === 'menunggu' && !$visit->poli_id, 409, 'Antrean telah berubah. Muat ulang halaman.');
+            $poliId = $visit->scheduleAssignment?->poli_id ?? $input['poli_id'];
+            $visit->update(Poli::nextTicket($poliId, $visit->tanggal_kunjungan));
+            return $visit->only(['no_antrean', 'poli_id']) + ['poli' => $visit->poli->only(['id', 'nama'])];
+        }, 3);
+    }
+
+    public function panggil(Registrasi $registrasi)
+    {
+        $updated = Registrasi::whereKey($registrasi->id)->where('status', 'menunggu')
+            ->whereDate('tanggal_kunjungan', now('Asia/Jakarta')->toDateString())
+            ->whereNotNull('poli_id')->whereNotNull('no_antrean')->update([
+                'status' => 'dipanggil',
+                'called_at' => now()->format('Y-m-d H:i:s.u'),
+            ]);
+        abort_unless($updated, 409, 'Hanya antrean menunggu hari ini dengan nomor poli yang dapat dipanggil.');
+        return response()->json(['status' => 'dipanggil']);
+    }
+
+    public function periksa(Registrasi $registrasi)
+    {
+        $updated = Registrasi::whereKey($registrasi->id)->where('status', 'dipanggil')
+            ->whereDate('tanggal_kunjungan', now('Asia/Jakarta')->toDateString())
+            ->update(['status' => 'diperiksa']);
+        abort_unless($updated, 409, 'Pemeriksaan hanya dapat dimulai untuk pasien hari ini yang sudah dipanggil.');
+        return response()->json(['status' => 'diperiksa']);
+    }
+
+    public function selesai(Registrasi $registrasi)
+    {
+        $updated = Registrasi::whereKey($registrasi->id)->where('status', 'diperiksa')->update(['status' => 'selesai']);
+        abort_unless($updated, 409, 'Pasien harus sedang diperiksa untuk menyelesaikan pemeriksaan.');
+        return response()->json(['status' => 'selesai']);
+    }
+
     public function index(Request $request)
     {
         $date = $request->input('date', date('Y-m-d'));
         
-        $antreans = Registrasi::with(['pasien', 'dokter'])
+        $antreans = Registrasi::with(['pasien', 'dokter', 'poli:id,nama', 'scheduleAssignment.poli:id,nama'])
             ->whereDate('tanggal_kunjungan', $date)
             ->orderBy('jam_kunjungan')
             ->get();
@@ -64,6 +106,7 @@ class AntreanV2Controller extends Controller
             ]);
         }
         
-        return view('antrean.v2', compact('antreans', 'shifts', 'doktersByShift'));
+        $polis = Poli::where('status', 'aktif')->whereNotNull('kode_antrean')->orderBy('nama')->get(['id', 'nama']);
+        return view('antrean.v2', compact('antreans', 'shifts', 'doktersByShift', 'polis'));
     }
 }

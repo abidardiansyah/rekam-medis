@@ -290,7 +290,7 @@
             <input type="text" name="description" class="form-control" placeholder="Keterangan singkat (opsional)">
           </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
           <button type="button" class="btn btn-secondary" data-pc-modal-dismiss="#createModal-{{ $section['type'] }}">Batal</button>
           <button type="submit" class="btn btn-primary">
             <i class="ti ti-device-floppy"></i> Simpan
@@ -326,7 +326,7 @@
               <input type="text" name="description" class="form-control" value="{{ $item->description }}">
             </div>
           </div>
-          <div class="modal-footer">
+          <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
             <button type="button" class="btn btn-secondary" data-pc-modal-dismiss="#editModal-{{ $item->id }}">Batal</button>
             <button type="submit" class="btn btn-primary">
               <i class="ti ti-device-floppy"></i> Update

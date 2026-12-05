@@ -96,9 +96,14 @@
               </div>
 
               <div style="margin-bottom: 14px;">
-                <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500;">Room</label>
-                <input type="text" name="room" class="form-control @error('room') is-invalid @enderror" placeholder="e.g., Room 101" style="height: 40px; font-size: 14px; width: 100%; padding: 8px 12px; line-height: 1.5;">
-                @error('room')
+                <label for="poli_id" class="form-label" style="display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500;">Poli</label>
+                <select id="poli_id" name="poli_id" class="form-select choices-select @error('poli_id') is-invalid @enderror" data-search="true" data-search-placeholder="Cari poli...">
+                  <option value="">Pilih poli</option>
+                  @foreach($polis as $poli)
+                    <option value="{{ $poli->id }}" @selected(old('poli_id') == $poli->id)>{{ $poli->nama }}</option>
+                  @endforeach
+                </select>
+                @error('poli_id')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
               </div>
@@ -135,13 +140,13 @@
                   <tr>
                     <th style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #E5E7EB;">Staff</th>
                     <th style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #E5E7EB;">Day</th>
-                    <th style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #E5E7EB;">Room</th>
+                    <th style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #E5E7EB;">Poli</th>
                     <th style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #E5E7EB; text-align: center; width: 80px;">Action</th>
                   </tr>
                   <tr>
                     <th style="padding: 8px 12px;"><input type="text" name="search_staff" placeholder="Cari staff..." class="form-control form-control-sm" value="{{ request('search_staff') }}"></th>
                     <th style="padding: 8px 12px;"><input type="text" name="search_day" placeholder="Cari hari..." class="form-control form-control-sm" value="{{ request('search_day') }}"></th>
-                    <th style="padding: 8px 12px;"><input type="text" name="search_room" placeholder="Cari ruang..." class="form-control form-control-sm" value="{{ request('search_room') }}"></th>
+                    <th style="padding: 8px 12px;"><input type="text" name="search_poli" placeholder="Cari poli..." class="form-control form-control-sm" value="{{ request('search_poli') }}"></th>
                     <th></th>
                   </tr>
                 </thead>
@@ -165,7 +170,7 @@
                       <div style="font-size: 13px; color: #374151; font-weight: 500;">{{ $assignment->day_of_week }}</div>
                     </td>
                     <td style="padding: 12px; vertical-align: middle;">
-                      <div style="font-size: 13px; color: #374151;">{{ $assignment->room ?? '-' }}</div>
+                      <div style="font-size: 13px; color: #374151;">{{ $assignment->poli?->nama ?? '—' }}</div>
                     </td>
                     <td style="padding: 12px; vertical-align: middle; text-align: center;">
                       <form action="{{ route('work-schedules.destroy-assignment', $assignment) }}" method="POST" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure?')">

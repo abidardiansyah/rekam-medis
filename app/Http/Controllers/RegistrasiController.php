@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Registrasi;
 use App\Models\Pasien;
+use App\Models\Poli;
 use App\Models\Dokter;
 use App\Models\WorkSchedule;
 use App\Models\ScheduleAssignment;
@@ -48,19 +49,19 @@ class RegistrasiController extends Controller
     public function create()
     {
         $pasiens = Pasien::where('status', 'aktif')->orderBy('nama')->get();
-        $dokters = Dokter::where('status', 'aktif')->orderBy('nama')->get();
+        $polis = Poli::where('status', 'aktif')->whereNotNull('kode_antrean')->orderBy('nama')->get(['id', 'nama']);
         
-        return view('registrasi.create', compact('pasiens', 'dokters'));
+        return view('registrasi.create', compact('pasiens', 'polis'));
     }
 
     public function getAvailableDoctors(Request $request)
     {
+        $request->validate(['tanggal' => 'required|date_format:Y-m-d', 'poli_id' => 'sometimes|required|integer']);
         $tanggal = $request->input('tanggal');
-        
-        if (!$tanggal) {
-            return response()->json(['error' => 'Tanggal required'], 400);
-        }
-        
+        $poli = $request->filled('poli_id')
+            ? Poli::where('status', 'aktif')->whereNotNull('kode_antrean')->findOrFail($request->poli_id)
+            : null;
+
         $hariMapping = [
             'Sunday' => 'Minggu',
             'Monday' => 'Senin',
@@ -80,14 +81,16 @@ class RegistrasiController extends Controller
         $result = [];
         
         foreach ($shifts as $shift) {
-            $dokters = Dokter::whereHas('scheduleAssignments', function($query) use ($hari, $shift) {
+            $dokters = Dokter::whereHas('scheduleAssignments', function($query) use ($hari, $shift, $poli) {
                     $query->where('work_schedule_id', $shift->id)
+                          ->when($poli, fn ($q) => $q->where('poli_id', $poli->id))
                           ->where('day_of_week', $hari)
                           ->where('status', 'active');
                 })
                 ->where('status', 'aktif')
-                ->with(['scheduleAssignments' => function($query) use ($hari, $shift) {
+                ->with(['scheduleAssignments.poli', 'scheduleAssignments' => function($query) use ($hari, $shift, $poli) {
                     $query->where('work_schedule_id', $shift->id)
+                          ->when($poli, fn ($q) => $q->where('poli_id', $poli->id))
                           ->where('day_of_week', $hari)
                           ->where('status', 'active');
                 }])
@@ -110,14 +113,26 @@ class RegistrasiController extends Controller
                             'nama' => $dokter->nama,
                             'spesialisasi' => $dokter->spesialisasi,
                             'assignment_id' => $assignment->id,
-                            'room' => $assignment->room
+                            'room' => $assignment->poli_id ? $assignment->poli?->ruangan : $assignment->room
                         ];
                     })
                 ];
             }
         }
         
-        return response()->json($result);
+        return response()->json($poli ? [
+            'shifts' => $result,
+            'nomor' => $poli->previewTicket($tanggal)['no_antrean'],
+        ] : $result)->header('Cache-Control', 'no-store');
+    }
+
+    private function dailyBookings(string $date, int $doctorId)
+    {
+        return Registrasi::whereDate('tanggal_kunjungan', $date)
+            ->where('dokter_id', $doctorId)
+            ->where('status', '!=', 'batal')
+            ->whereNotNull('jam_mulai')
+            ->whereNotNull('jam_selesai');
     }
 
     public function getBookedSlots(Request $request)
@@ -128,12 +143,7 @@ class RegistrasiController extends Controller
             'work_schedule_id' => 'required|exists:work_schedules,id'
         ]);
         
-        $bookedSlots = Registrasi::where('tanggal_kunjungan', $request->tanggal)
-            ->where('dokter_id', $request->dokter_id)
-            ->where('work_schedule_id', $request->work_schedule_id)
-            ->whereIn('status', ['menunggu', 'dipanggil'])
-            ->whereNotNull('jam_mulai')
-            ->whereNotNull('jam_selesai')
+        $bookedSlots = $this->dailyBookings($request->tanggal, $request->dokter_id)
             ->orderBy('jam_mulai')
             ->get(['jam_mulai', 'jam_selesai'])
             ->map(function($booking) {
@@ -155,6 +165,7 @@ class RegistrasiController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'poli_id' => 'required|integer|exists:polis,id,status,aktif',
             'pasien_id' => 'required|exists:pasiens,id',
             'dokter_id' => 'required|exists:dokters,id',
             'work_schedule_id' => 'required|exists:work_schedules,id',
@@ -168,33 +179,13 @@ class RegistrasiController extends Controller
         DB::beginTransaction();
         
         try {
-            // Check for booking conflicts
-            $conflict = Registrasi::where('tanggal_kunjungan', $request->tanggal_kunjungan)
-                ->where('dokter_id', $request->dokter_id)
-                ->where('work_schedule_id', $request->work_schedule_id)
-                ->whereIn('status', ['menunggu', 'dipanggil'])
-                ->where(function($query) use ($request) {
-                    $query->where(function($q) use ($request) {
-                        // New booking starts during existing booking
-                        $q->where('jam_mulai', '<=', $request->jam_mulai)
-                          ->where('jam_selesai', '>', $request->jam_mulai);
-                    })->orWhere(function($q) use ($request) {
-                        // New booking ends during existing booking
-                        $q->where('jam_mulai', '<', $request->jam_selesai)
-                          ->where('jam_selesai', '>=', $request->jam_selesai);
-                    })->orWhere(function($q) use ($request) {
-                        // New booking completely covers existing booking
-                        $q->where('jam_mulai', '>=', $request->jam_mulai)
-                          ->where('jam_selesai', '<=', $request->jam_selesai);
-                    });
-                })
-                ->exists();
-            
-            if ($conflict) {
+            Dokter::whereKey($request->dokter_id)->lockForUpdate()->firstOrFail();
+            $lastEnd = $this->dailyBookings($request->tanggal_kunjungan, $request->dokter_id)->max('jam_selesai');
+            if ($lastEnd && $request->jam_mulai < substr($lastEnd, 0, 5)) {
                 DB::rollBack();
-                return redirect()->back()->withInput()->with('error', 'Waktu yang dipilih bertabrakan dengan booking lain. Silakan pilih waktu yang berbeda.');
+                return back()->withInput()->with('error', 'Jam mulai paling awal adalah ' . substr($lastEnd, 0, 5) . ', setelah kunjungan terakhir dokter ini pada tanggal tersebut.');
             }
-            
+
             // Validate against shift time
             $workSchedule = WorkSchedule::findOrFail($request->work_schedule_id);
             $shiftStart = strtotime($workSchedule->start_time);
@@ -216,27 +207,22 @@ class RegistrasiController extends Controller
             $urutan = $lastReg ? intval(substr($lastReg->no_registrasi, -4)) + 1 : 1;
             $noRegistrasi = 'REG-' . $tanggal . '-' . str_pad($urutan, 4, '0', STR_PAD_LEFT);
             
-            // Generate no_antrean based on shift
-            $shiftPrefix = [
-                1 => 'A', // Morning
-                2 => 'B', // Afternoon
-                3 => 'C'  // Night
-            ];
-            
-            $prefix = $shiftPrefix[$request->work_schedule_id] ?? 'X';
-            $lastAntrean = Registrasi::where('tanggal_kunjungan', $request->tanggal_kunjungan)
-                ->where('work_schedule_id', $request->work_schedule_id)
-                ->whereNotNull('no_antrean')
-                ->orderBy('id', 'desc')
-                ->first();
-            
-            $nomorUrut = $lastAntrean ? intval(substr($lastAntrean->no_antrean, 1)) + 1 : 1;
-            $noAntrean = $prefix . str_pad($nomorUrut, 3, '0', STR_PAD_LEFT);
-            
-            // Create registrasi
-            Registrasi::create([
+            $assignment = ScheduleAssignment::whereKey($request->schedule_assignment_id)
+                ->where('work_schedule_id', $workSchedule->id)
+                ->where('assignable_type', Dokter::class)
+                ->where('assignable_id', $request->dokter_id)
+                ->where('day_of_week', $request->date('tanggal_kunjungan')->locale('id')->dayName)
+                ->where('poli_id', $request->poli_id)
+                ->where('status', 'active')->first();
+            if (!$assignment?->poli_id) {
+                DB::rollBack();
+                return back()->withInput()->with('error', 'Pilih dokter dengan penugasan aktif pada poli dan tanggal kunjungan tersebut.');
+            }
+            $ticket = \App\Models\Poli::nextTicket($assignment->poli_id, $request->tanggal_kunjungan);
+            $noAntrean = $ticket['no_antrean'];
+
+            Registrasi::create($ticket + [
                 'no_registrasi' => $noRegistrasi,
-                'no_antrean' => $noAntrean,
                 'pasien_id' => $request->pasien_id,
                 'dokter_id' => $request->dokter_id,
                 'work_schedule_id' => $request->work_schedule_id,

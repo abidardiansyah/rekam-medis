@@ -57,9 +57,16 @@
         el.dataset.choicesInit = '1';
 
         const isSmall = el.classList.contains('form-select-sm');
+        const optionCount = el.options ? el.options.length : 0;
+        const explicitSearch = el.dataset.search;
+        const isStatusField = el.name === 'status' || el.name === 'search_status' || el.name === 'search_jenis_kelamin';
+        const searchEnabled = explicitSearch === 'true'
+          ? true
+          : (explicitSearch === 'false' || isStatusField ? false : optionCount > 4);
+
         const searchPlaceholder = el.dataset.searchPlaceholder || 'Cari...';
-        el._choices = new Choices(el, {
-          searchEnabled: true,
+        const instance = new Choices(el, {
+          searchEnabled: searchEnabled,
           placeholder: true,
           itemSelectText: '',
           shouldSort: false,
@@ -69,6 +76,74 @@
           noChoicesText: 'Tidak ada pilihan',
           classNames: {
             containerOuter: isSmall ? 'choices choices--sm' : 'choices'
+          }
+        });
+        el._choices = instance;
+
+        const outerEl = instance.containerOuter.element;
+        const dropdownEl = instance.dropdown.element;
+        const listEl = dropdownEl.querySelector('.choices__list');
+
+        function positionDropdown() {
+          if (!outerEl.isConnected) return;
+          const rect = outerEl.getBoundingClientRect();
+          const gap = 6;
+          const margin = 12;
+          const spaceBelow = window.innerHeight - rect.bottom - margin;
+          const spaceAbove = rect.top - margin;
+          const searchHeight = searchEnabled ? 58 : 0;
+          const neededSpace = searchEnabled ? 280 : 210;
+          const openUpward = spaceBelow < neededSpace && spaceAbove > spaceBelow;
+          const availableSpace = openUpward ? spaceAbove : spaceBelow;
+          const maxListHeight = Math.min(240, Math.max(100, availableSpace - searchHeight - 16));
+
+          const minWidth = outerEl.closest('.table-responsive') ? Math.max(rect.width, 180) : rect.width;
+          let left = rect.left;
+          if (left + minWidth > window.innerWidth - margin) {
+            left = Math.max(margin, window.innerWidth - minWidth - margin);
+          }
+
+          dropdownEl.style.position = 'fixed';
+          dropdownEl.style.left = left + 'px';
+          dropdownEl.style.width = minWidth + 'px';
+          dropdownEl.style.zIndex = '1065';
+
+          if (openUpward) {
+            dropdownEl.style.top = 'auto';
+            dropdownEl.style.bottom = (window.innerHeight - rect.top + gap) + 'px';
+          } else {
+            dropdownEl.style.bottom = 'auto';
+            dropdownEl.style.top = (rect.bottom + gap) + 'px';
+          }
+
+          if (listEl) {
+            listEl.style.maxHeight = maxListHeight + 'px';
+          }
+        }
+
+        function onScrollOrResize() {
+          positionDropdown();
+        }
+
+        el.addEventListener('showDropdown', function () {
+          dropdownEl.classList.add('choices-portal-open');
+          positionDropdown();
+          window.addEventListener('scroll', onScrollOrResize, true);
+          window.addEventListener('resize', onScrollOrResize);
+        });
+
+        el.addEventListener('hideDropdown', function () {
+          window.removeEventListener('scroll', onScrollOrResize, true);
+          window.removeEventListener('resize', onScrollOrResize);
+          dropdownEl.classList.remove('choices-portal-open');
+          dropdownEl.style.position = '';
+          dropdownEl.style.top = '';
+          dropdownEl.style.bottom = '';
+          dropdownEl.style.left = '';
+          dropdownEl.style.width = '';
+          dropdownEl.style.zIndex = '';
+          if (listEl) {
+            listEl.style.maxHeight = '';
           }
         });
       });

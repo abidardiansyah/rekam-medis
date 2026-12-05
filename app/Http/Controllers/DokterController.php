@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dokter;
+use App\Models\Spesialisasi;
 use Illuminate\Http\Request;
 
 class DokterController extends Controller
@@ -31,7 +32,8 @@ class DokterController extends Controller
         }
         
         $dokters = $query->latest()->paginate(10)->withQueryString();
-        return view('dokter.index', compact('dokters'));
+        $spesialisasis = Spesialisasi::where('status', 'aktif')->orderBy('nama')->get();
+        return view('dokter.index', compact('dokters', 'spesialisasis'));
     }
 
     /**

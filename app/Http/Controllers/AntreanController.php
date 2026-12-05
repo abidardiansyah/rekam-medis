@@ -4,9 +4,72 @@ namespace App\Http\Controllers;
 
 use App\Models\Registrasi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class AntreanController extends Controller
 {
+    public function claimAudio(Request $request, Registrasi $registrasi)
+    {
+        $calledAt = $registrasi->called_at;
+        $matches = $calledAt && $calledAt === $request->input('calledAt')
+            && $registrasi->tanggal_kunjungan === now('Asia/Jakarta')->toDateString();
+        $play = $matches && Cache::add("queue-audio:{$registrasi->id}:{$calledAt}", true, now()->addDays(2));
+
+        return response()->json(['play' => $play])->header('Cache-Control', 'no-store');
+    }
+
+    public function display(Request $request)
+    {
+        $today = Registrasi::whereDate('tanggal_kunjungan', now('Asia/Jakarta')->toDateString());
+        $numbered = (clone $today)->whereNotNull('no_antrean');
+        $current = (clone $numbered)->with(['jadwalDokter:id,ruangan', 'poli:id,nama,ruangan'])
+            ->whereNotNull('called_at')->latest('called_at')->latest('id')->first();
+        $waiting = (clone $numbered)->where('status', 'menunggu')
+            ->orderBy('jam_kunjungan')->orderBy('id')->pluck('no_antrean');
+        $nextByCode = array_fill_keys(['A', 'B', 'C'], []);
+        foreach ($waiting as $ticket) {
+            if (preg_match('/^([A-Z]+)[0-9]+$/i', $ticket, $match)) {
+                $code = strtoupper($match[1]);
+                if (count($nextByCode[$code] ?? []) < 3) {
+                    $nextByCode[$code][] = $ticket;
+                }
+            }
+        }
+        ksort($nextByCode);
+        $counts = $today->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $data = [
+            'calledAt' => $current?->called_at,
+            'number' => $current?->no_antrean,
+            'poli' => $current?->poli?->nama,
+            'room' => $current?->poli?->ruangan ?? $current?->jadwalDokter?->ruangan,
+            'waiting' => $waiting->take(3),
+            'nextByCode' => $nextByCode,
+            'counts' => [
+                'Menunggu' => $counts['menunggu'] ?? 0,
+                'Dipanggil' => $counts['dipanggil'] ?? 0,
+                'Selesai' => $counts['selesai'] ?? 0,
+            ],
+        ];
+
+        if ($request->wantsJson()) {
+            if ($current && $request->query('audio') === 'claim' && $request->filled('calls_after')) {
+                $data['calls'] = (clone $numbered)->with('poli:id,nama')
+                    ->where('called_at', '>', $request->query('calls_after'))
+                    ->where('called_at', '<=', $current->called_at)
+                    ->orderBy('called_at')->orderBy('id')->get()
+                    ->map(fn ($visit) => [
+                        'number' => $visit->no_antrean,
+                        'poli' => $visit->poli?->nama,
+                        'calledAt' => $visit->called_at,
+                        'claimUrl' => route('display-antrean.audio', $visit, false),
+                    ]);
+            }
+            return response()->json($data)->header('Cache-Control', 'no-store');
+        }
+
+        return view('antrean.display', $data);
+    }
+
     public function index()
     {
         $antreans = Registrasi::with(['pasien', 'dokter'])
@@ -61,6 +124,9 @@ class AntreanController extends Controller
     public function update(Request $request, string $id)
     {
         $registrasi = Registrasi::findOrFail($id);
+        if ($request->status === 'dipanggil' && $registrasi->status !== 'dipanggil') {
+            $registrasi->called_at = now()->format('Y-m-d H:i:s.u');
+        }
         $registrasi->update([
             'status' => $request->status
         ]);

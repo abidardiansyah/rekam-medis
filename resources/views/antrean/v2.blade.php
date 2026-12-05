@@ -19,6 +19,7 @@
 <div id="antrean-scheduler-v2"></div>
 
 <script>
+  window.polisAntrean = @json($polis);
   window.antreansV2 = @json($antreans);
   window.shiftsV2 = @json($shifts);
   window.doktersByShiftV2 = @json($doktersByShift);

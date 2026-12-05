@@ -51,7 +51,7 @@
 
           <!-- Events -->
           <div class="calendar-events">
-            <div v-for="(event, index) in getSortedEvents(day).slice(0, 3)" :key="event.id" :class="['calendar-event', getEventClass(event.status)]">
+            <div v-for="(event, index) in getSortedEvents(day).slice(0, 3)" :key="event.id" class="calendar-event" :style="statusStyle(event.status)" :title="displayStatus(event.status)?.label">
               {{ event.pasien.nama }}
             </div>
 
@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+import { displayStatus, statusStyle } from '../status'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
 
@@ -167,11 +168,7 @@ const isToday = (day) => {
          currentYear.value === today.getFullYear()
 }
 
-const getEventClass = (status) => {
-  if (status === 'menunggu') return 'event-waiting'
-  if (status === 'dipanggil') return 'event-ongoing'
-  return 'event-completed'
-}
+
 
 const handleDateClick = (day) => {
   const clickedDate = new Date(currentYear.value, currentMonth.value, day)
@@ -308,18 +305,6 @@ const goToToday = () => {
 
 .calendar-event:hover {
   opacity: 0.8;
-}
-
-.event-waiting {
-  background-color: rgb(234 179 8);
-}
-
-.event-ongoing {
-  background-color: rgb(59 130 246);
-}
-
-.event-completed {
-  background-color: rgb(34 197 94);
 }
 
 .calendar-more {

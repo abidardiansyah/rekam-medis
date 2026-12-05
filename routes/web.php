@@ -12,6 +12,8 @@ use App\Http\Controllers\PengaturanObatController;
 use App\Http\Controllers\PerawatController;
 use App\Http\Controllers\RegistrasiController;
 use App\Http\Controllers\RekamMedisController;
+use App\Http\Controllers\PoliController;
+use App\Http\Controllers\SpesialisasiController;
 use App\Http\Controllers\WorkScheduleController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +30,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/master-data/pengaturan-obat', [PengaturanObatController::class, 'store'])->name('master-pengaturan-obat.store');
     Route::put('/master-data/pengaturan-obat/{obatReference}', [PengaturanObatController::class, 'update'])->name('master-pengaturan-obat.update');
     Route::delete('/master-data/pengaturan-obat/{obatReference}', [PengaturanObatController::class, 'destroy'])->name('master-pengaturan-obat.destroy');
+    Route::get('/master-data/poli', [PoliController::class, 'index'])->name('master-poli.index');
+    Route::post('/master-data/poli', [PoliController::class, 'store'])->name('master-poli.store');
+    Route::put('/master-data/poli/{poli}', [PoliController::class, 'update'])->name('master-poli.update');
+    Route::delete('/master-data/poli/{poli}', [PoliController::class, 'destroy'])->name('master-poli.destroy');
+    Route::get('/master-data/spesialisasi', [SpesialisasiController::class, 'index'])->name('master-spesialisasi.index');
+    Route::post('/master-data/spesialisasi', [SpesialisasiController::class, 'store'])->name('master-spesialisasi.store');
+    Route::put('/master-data/spesialisasi/{spesialisasi}', [SpesialisasiController::class, 'update'])->name('master-spesialisasi.update');
+    Route::delete('/master-data/spesialisasi/{spesialisasi}', [SpesialisasiController::class, 'destroy'])->name('master-spesialisasi.destroy');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::resource('dokter', DokterController::class);
@@ -38,6 +48,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/registrasi/available-doctors', [RegistrasiController::class, 'getAvailableDoctors']);
     Route::get('/api/registrasi/booked-slots', [RegistrasiController::class, 'getBookedSlots']);
     Route::resource('antrean', AntreanController::class);
+    Route::post('/display-antrean/audio/{registrasi}', [AntreanController::class, 'claimAudio'])->name('display-antrean.audio');
+    Route::get('/display-antrean', [AntreanController::class, 'display'])->name('display-antrean');
+    Route::post('antrean-v2/{registrasi}/nomor', [AntreanV2Controller::class, 'issue']);
+    Route::post('antrean-v2/{registrasi}/panggil', [AntreanV2Controller::class, 'panggil']);
+    Route::post('antrean-v2/{registrasi}/periksa', [AntreanV2Controller::class, 'periksa']);
+    Route::post('antrean-v2/{registrasi}/selesai', [AntreanV2Controller::class, 'selesai']);
     Route::get('antrean-v2', [AntreanV2Controller::class, 'index'])->name('antrean-v2.index');
     Route::resource('obat', ApotekController::class)->parameters(['obat' => 'apotek']);
     Route::redirect('/apotek', '/obat');

@@ -47,7 +47,7 @@
       'iconBg' => 'bg-primary-500/10 text-primary-500',
       'badgeClass' => 'bg-primary-500/10 text-primary-500 border border-primary-500/20',
       'items' => [
-        ['label' => 'Poli & Ruangan', 'desc' => 'Kelola ruang pemeriksaan & poli', 'icon' => 'ti ti-home', 'url' => '#!', 'ready' => false],
+        ['label' => 'Poli & Ruangan', 'desc' => 'Kelola ruang pemeriksaan & poli', 'icon' => 'ti ti-home', 'url' => route('master-poli.index'), 'ready' => true],
         ['label' => 'Fasilitas & Dental Unit', 'desc' => 'Daftar unit kursi & alat klinik', 'icon' => 'ti ti-devices', 'url' => '#!', 'ready' => false],
         ['label' => 'Jam Operasional Klinik', 'desc' => 'Atur hari & jam buka klinik', 'icon' => 'ti ti-clock', 'url' => '#!', 'ready' => false],
       ],
@@ -97,7 +97,7 @@
       'items' => [
         ['label' => 'Data Dokter', 'desc' => 'Profil, SIP, dan status dokter', 'icon' => 'ti ti-stethoscope', 'url' => route('dokter.index'), 'ready' => true],
         ['label' => 'Jadwal Dokter', 'desc' => 'Shift kerja & penugasan dokter', 'icon' => 'ti ti-calendar-time', 'url' => route('work-schedules.index'), 'ready' => true],
-        ['label' => 'Spesialisasi Dokter', 'desc' => 'Umum, ortodonti, konservasi, dll.', 'icon' => 'ti ti-award', 'url' => '#!', 'ready' => false],
+        ['label' => 'Spesialisasi Dokter', 'desc' => 'Umum, ortodonti, konservasi, dll.', 'icon' => 'ti ti-award', 'url' => route('master-spesialisasi.index'), 'ready' => true],
       ],
     ],
     [

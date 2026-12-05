@@ -97,8 +97,8 @@
             <!-- Timeline Cells -->
             <div v-for="hour in getHoursForShift(shift)" :key="`${doctor.id}-${hour.hour}`" :class="['timeline-track-cell', index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50']">
               <div v-for="event in getEventsForDoctorAtHour(doctor.id, hour.hour, shift)" :key="event.id" :style="getEventPositionInCell(event, shift)" class="timeline-event">
-                 <div :class="['event-card', getEventClass(event.status)]" @click="showDetail(event)">
-                  <div class="w-1.5 h-1.5 rounded-full flex-shrink-0" :class="getDotClass(event.status)"></div>
+                 <div class="event-card" :style="statusStyle(event.status)" :title="displayStatus(event.status)?.label" @click="showDetail(event)">
+                  <div class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: currentColor"></div>
                   <span class="text-xs font-medium">{{ event.pasien.nama }}</span>
                 </div>
               </div>
@@ -107,6 +107,21 @@
         </div>
       </div>
     </div>
+
+    <dialog ref="callDialog" class="call-dialog" aria-labelledby="call-heading" aria-describedby="call-description">
+      <form method="dialog">
+        <div class="call-content">
+          <span class="call-icon" aria-hidden="true"><i class="ti ti-speakerphone"></i></span>
+          <h3 id="call-heading">Panggil pasien?</h3>
+          <p id="call-description">Panggil nomor antrean <strong>{{ selectedEvent?.no_antrean }}</strong>
+            ke <strong>{{ selectedEvent?.poli?.nama }}</strong> sekarang?</p>
+        </div>
+        <div class="modal-footer">
+          <button class="queue-action secondary" autofocus>Batal</button>
+          <button type="button" class="queue-action primary" @click="confirmCall">Ya, panggil</button>
+        </div>
+      </form>
+    </dialog>
 
     <!-- Detail Modal -->
     <div v-if="showDetailDialog" class="modal-overlay" @click="closeDialog">
@@ -136,8 +151,27 @@
           
           <div class="modal-grid">
             <div class="modal-field">
+              <label class="modal-label">Poli</label>
+              <p v-if="selectedEvent.poli || selectedEvent.schedule_assignment?.poli" class="modal-value">
+                {{ (selectedEvent.poli || selectedEvent.schedule_assignment.poli).nama }}
+              </p>
+              <select v-else-if="selectedEvent.status === 'menunggu'" v-model="chosenPoli" aria-label="Pilih poli" class="form-select">
+                <option value="">Pilih poli</option>
+                <option v-for="poli in polis" :key="poli.id" :value="poli.id">{{ poli.nama }}</option>
+              </select>
+              <p v-else class="modal-value">Belum tercatat</p>
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">Nomor Antrean</label>
+              <p class="modal-value font-semibold">{{ selectedEvent.no_antrean || 'Belum terbit' }}</p>
+            </div>
+          </div>
+          <div class="modal-grid">
+            <div class="modal-field">
               <label class="modal-label">Jam Kunjungan</label>
-              <p class="modal-value">{{ selectedEvent.jam_kunjungan.substring(0, 5) }}</p>
+              <p class="modal-value">
+                {{ (selectedEvent.jam_mulai || selectedEvent.jam_kunjungan).slice(0, 5) }}<template v-if="selectedEvent.jam_selesai"> – {{ selectedEvent.jam_selesai.slice(0, 5) }}</template>
+              </p>
             </div>
             <div class="modal-field">
               <label class="modal-label">No. Registrasi</label>
@@ -147,16 +181,25 @@
           
           <div class="modal-field">
             <label class="modal-label">Status</label>
-            <span :class="['modal-badge', getStatusBadgeClass(selectedEvent.status)]">
-              {{ selectedEvent.status.charAt(0).toUpperCase() + selectedEvent.status.slice(1) }}
+            <span class="modal-badge" :style="statusStyle(selectedEvent.status)">
+              {{ displayStatus(selectedEvent.status)?.label }}
             </span>
           </div>
         </div>
         
+        <p v-if="actionError" role="alert" class="px-6 text-red-600">{{ actionError }}</p>
         <div class="modal-footer">
-          <button @click="closeDialog" class="modal-btn-close">
-            Tutup
-          </button>
+          <button type="button" class="queue-action secondary" :disabled="busy" @click="closeDialog">Tutup</button>
+          <template v-if="selectedEvent?.status === 'menunggu'">
+            <button v-if="!selectedEvent.poli_id" type="button" class="queue-action primary" :disabled="busy || !chosenPoli" @click="updateQueue('nomor')">
+              Terbitkan nomor poli
+            </button>
+            <button v-else-if="selectedEvent.tanggal_kunjungan === todayWib()" type="button" class="queue-action primary" :disabled="busy" @click="callDialog.showModal()">
+              <i class="ti ti-speakerphone" aria-hidden="true"></i> Panggil
+            </button>
+          </template>
+          <button v-if="selectedEvent?.status === 'dipanggil' && selectedEvent.tanggal_kunjungan === todayWib()" type="button" class="queue-action primary" :disabled="busy" @click="updateQueue('periksa')">Mulai pemeriksaan</button>
+          <button v-if="selectedEvent?.status === 'diperiksa'" type="button" class="queue-action primary" :disabled="busy" @click="updateQueue('selesai')">Akhiri pemeriksaan</button>
         </div>
       </div>
     </div>
@@ -164,6 +207,7 @@
 </template>
 
 <script setup>
+import { displayStatus, statusStyle } from '../status'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
 
@@ -251,10 +295,10 @@ const isShiftCollapsed = (shiftId) => {
 const getHoursForShift = (shift) => {
   const startHour = parseInt(shift.start_time.split(':')[0])
   const endHour = parseInt(shift.end_time.split(':')[0])
-  const hourCount = endHour - startHour
+  const hourCount = (endHour - startHour + 24) % 24 || 24
   
   return Array.from({ length: hourCount }, (_, i) => {
-    const hour = startHour + i
+    const hour = (startHour + i) % 24
     return { hour, label: `${String(hour).padStart(2, '0')}:00` }
   })
 }
@@ -267,17 +311,14 @@ const getGridStyle = (shift) => {
 }
 
 const getEventsForDoctorAtHour = (doctorId, hour, shift) => {
-  const shiftStartHour = parseInt(shift.start_time.split(':')[0])
-  const shiftEndHour = parseInt(shift.end_time.split(':')[0])
-  
   return antreans.value.filter(a => {
-    if (a.dokter_id !== doctorId) return false
+    if (a.dokter_id !== doctorId || (a.work_schedule_id && a.work_schedule_id !== shift.id)) return false
     
     // Use jam_mulai if available, otherwise jam_kunjungan
     const startTime = a.jam_mulai || a.jam_kunjungan
     const eventHour = parseInt(startTime.split(':')[0])
     
-    return eventHour === hour && eventHour >= shiftStartHour && eventHour < shiftEndHour
+    return eventHour === hour
   }).sort((a, b) => {
     const aStart = a.jam_mulai || a.jam_kunjungan
     const bStart = b.jam_mulai || b.jam_kunjungan
@@ -317,30 +358,53 @@ const getEventPositionInCell = (event, shift) => {
   }
 }
 
-const getEventClass = (status) => {
-  if (status === 'menunggu') return 'event-waiting'
-  if (status === 'dipanggil') return 'event-ongoing'
-  return 'event-completed'
+const polis = window.polisAntrean || []
+const chosenPoli = ref('')
+const busy = ref(false)
+const actionError = ref('')
+const todayWib = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date())
+
+const callDialog = ref(null)
+
+const confirmCall = () => {
+  callDialog.value.close()
+  updateQueue('panggil')
 }
 
-const getDotClass = (status) => {
-  if (status === 'menunggu') return 'bg-yellow-500'
-  if (status === 'dipanggil') return 'bg-blue-500'
-  return 'bg-green-500'
-}
-
-const getStatusBadgeClass = (status) => {
-  if (status === 'menunggu') return 'bg-yellow-100 text-yellow-800'
-  if (status === 'dipanggil') return 'bg-blue-100 text-blue-800'
-  return 'bg-green-100 text-green-800'
+const updateQueue = async (action) => {
+  const visit = selectedEvent.value
+  if (!visit || busy.value) return
+  busy.value = true
+  actionError.value = ''
+  try {
+    const payload = action === 'nomor' ? { poli_id: chosenPoli.value } : {}
+    const response = await axios.post(`/antrean-v2/${visit.id}/${action}`, payload, {
+      headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }
+    })
+    if (typeof response.data !== 'object') throw new Error()
+    Object.assign(visit, response.data)
+    // Wake open waiting-room tabs after the server commits the change.
+    try {
+      localStorage.setItem('dentalio:antrean-updated', JSON.stringify([visit.id, action, Date.now()]))
+    } catch {
+      // Displays also synchronize independently when browser storage is unavailable.
+    }
+  } catch (error) {
+    actionError.value = error.response?.data?.message || 'Gagal memperbarui antrean. Silakan muat ulang halaman.'
+  } finally {
+    busy.value = false
+  }
 }
 
 const showDetail = (event) => {
+  chosenPoli.value = event.schedule_assignment?.poli?.id || ''
+  actionError.value = ''
   selectedEvent.value = event
   showDetailDialog.value = true
 }
 
 const closeDialog = () => {
+  if (busy.value) return
   showDetailDialog.value = false
   selectedEvent.value = null
 }
@@ -461,37 +525,41 @@ const goToToday = () => {
   z-index: 100 !important;
 }
 
-.event-waiting {
-  background-color: rgb(254 249 195);
-  border-color: rgb(253 224 71);
-  color: rgb(113 63 18);
-}
-
-.event-waiting:hover {
-  background-color: rgb(254 240 138);
-}
-
-.event-ongoing {
-  background-color: rgb(219 234 254);
-  border-color: rgb(147 197 253);
-  color: rgb(30 58 138);
-}
-
-.event-ongoing:hover {
-  background-color: rgb(191 219 254);
-}
-
-.event-completed {
-  background-color: rgb(220 252 231);
-  border-color: rgb(134 239 172);
-  color: rgb(20 83 45);
-}
-
-.event-completed:hover {
-  background-color: rgb(187 247 208);
-}
-
 /* Modal Styles */
+.call-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(390px, calc(100vw - 32px));
+  border: 0;
+  border-radius: 16px;
+  background: white;
+  color: #172033;
+  box-shadow: 0 24px 70px #0f172a35;
+}
+.call-dialog::backdrop { background: rgb(15 23 42 / 32%); }
+.call-content { padding: 24px; }
+.call-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #eaf1ff;
+  color: #245ac9;
+  font-size: 22px;
+}
+.call-content h3 { margin: 14px 0 6px; font-size: 20px; font-weight: 600; }
+.call-content p { margin: 0; line-height: 1.55; color: #475569; }
+@media (prefers-reduced-motion: no-preference) {
+  .call-dialog[open] { animation: call-enter 180ms ease-out; }
+  .call-dialog[open]::backdrop { animation: call-dim 180ms ease-out; }
+}
+@keyframes call-enter {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes call-dim { from { opacity: 0; } to { opacity: 1; } }
+
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -593,24 +661,32 @@ const goToToday = () => {
 
 .modal-footer {
   padding: 16px 24px;
-  border-top: 1px solid rgb(229 231 235);
+  border-top: 1px solid #e2e8f0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 10px;
 }
 
-.modal-btn-close {
-  padding: 10px 20px;
-  background-color: rgb(6 182 212);
-  color: white;
-  border: none;
-  border-radius: 6px;
+.queue-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
 }
 
-.modal-btn-close:hover {
-  background-color: rgb(8 145 178);
-}
+.queue-action.secondary { background: white; color: #334155; border-color: #cbd5e1; }
+.queue-action.secondary:hover { background: #f1f5f9; }
+.queue-action.primary { background: #245ac9; color: white; }
+.queue-action.primary:hover { background: #194ba9; }
+.queue-action:focus-visible { outline: 2px solid #245ac9; outline-offset: 3px; }
+.queue-action:disabled { opacity: .55; cursor: default; }
 </style>

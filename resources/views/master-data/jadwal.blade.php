@@ -146,7 +146,7 @@
             </select>
           </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
           <button type="button" class="btn btn-secondary" data-pc-modal-dismiss="#createModal">Cancel</button>
           <button type="submit" class="btn btn-primary">
             <i class="ti ti-device-floppy"></i> Save Schedule
@@ -209,7 +209,7 @@
             </select>
           </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
           <button type="button" class="btn btn-secondary" data-pc-modal-dismiss="#editModal{{ $schedule->id }}">Cancel</button>
           <button type="submit" class="btn btn-primary">
             <i class="ti ti-device-floppy"></i> Update Schedule

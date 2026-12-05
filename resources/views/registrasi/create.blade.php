@@ -35,12 +35,15 @@
       <div class="card-body">
         <form action="{{ route('registrasi.store') }}" method="POST">
           @csrf
+          @if(session('error'))
+            <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+          @endif
           <div class="container">
             <div class="grid grid-cols-12 gap-x-6">
               <div class="col-span-12 sm:col-span-6">
                 <div class="mb-3">
                   <label class="form-label">Tanggal Kunjungan *</label>
-                  <input type="date" id="tanggalKunjungan" name="tanggal_kunjungan" class="form-control" required value="{{ date('Y-m-d') }}" />
+                  <input type="date" id="tanggalKunjungan" name="tanggal_kunjungan" class="form-control" required value="{{ old('tanggal_kunjungan', now('Asia/Jakarta')->toDateString()) }}" />
                 </div>
               </div>
               <div class="col-span-12 sm:col-span-6">
@@ -49,13 +52,29 @@
                   <select name="pasien_id" class="form-select choices-select" data-search-placeholder="Cari pasien..." required>
                     <option value="">Pilih Pasien</option>
                     @foreach($pasiens as $pasien)
-                      <option value="{{ $pasien->id }}">{{ $pasien->nama }} - {{ $pasien->no_rm }}</option>
+                      <option value="{{ $pasien->id }}" @selected(old('pasien_id') == $pasien->id)>{{ $pasien->nama }} - {{ $pasien->no_rm }}</option>
                     @endforeach
                   </select>
                 </div>
               </div>
             </div>
             
+            <div class="grid grid-cols-12 gap-x-6 mb-3">
+              <div class="col-span-12 sm:col-span-6">
+                <label for="poliId" class="form-label">Poli *</label>
+                <select id="poliId" name="poli_id" class="form-select choices-select" data-search="true" data-search-placeholder="Cari poli..." required>
+                  <option value="">Pilih poli</option>
+                  @foreach($polis as $poli)
+                    <option value="{{ $poli->id }}" @selected(old('poli_id') == $poli->id)>{{ $poli->nama }}</option>
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-span-12 sm:col-span-6">
+                <label for="nomorAntrean" class="form-label">Nomor antrean (perkiraan)</label>
+                <input id="nomorAntrean" class="form-control" readonly placeholder="Pilih poli dan tanggal kunjungan">
+                <small class="text-muted">Nomor ditetapkan saat registrasi disimpan.</small>
+              </div>
+            </div>
             <div id="shiftDokterContainer"></div>
             
             <input type="hidden" name="dokter_id" id="selectedDokterId" required>
@@ -112,14 +131,23 @@
 </div>
 
 <script>
-let availableDoctors = [];
+let choicesVersion = 0;
+let slotsVersion = 0;
+const poliInput = document.getElementById('poliId');
+poliInput.addEventListener('change', () => document.getElementById('tanggalKunjungan').dispatchEvent(new Event('change')));
 
 document.getElementById('tanggalKunjungan').addEventListener('change', function() {
     const tanggal = this.value;
     const container = document.getElementById('shiftDokterContainer');
     const submitBtn = document.getElementById('submitBtn');
     
-    if (!tanggal) {
+    const version = ++choicesVersion;
+    ++slotsVersion;
+    for (const id of ['nomorAntrean', 'selectedDokterId', 'selectedWorkScheduleId', 'selectedScheduleAssignmentId', 'jamMulai', 'jamSelesai']) {
+        document.getElementById(id).value = '';
+    }
+    document.getElementById('timeBookingContainer').style.display = 'none';
+    if (!tanggal || !poliInput.value) {
         container.innerHTML = '';
         submitBtn.disabled = true;
         return;
@@ -128,15 +156,17 @@ document.getElementById('tanggalKunjungan').addEventListener('change', function(
     container.innerHTML = '<div class="text-center py-4"><i class="ti ti-loader animate-spin text-2xl"></i> Memuat dokter tersedia...</div>';
     submitBtn.disabled = true;
     
-    fetch(`/api/registrasi/available-doctors?tanggal=${tanggal}`)
+    fetch(`/api/registrasi/available-doctors?tanggal=${tanggal}&poli_id=${poliInput.value}`)
         .then(response => response.json())
         .then(data => {
-            availableDoctors = data;
+            if (version !== choicesVersion) return;
+            document.getElementById('nomorAntrean').value = data.nomor || '';
+            data = data.shifts;
             
             if (data.length === 0) {
                 container.innerHTML = `
                     <div class="alert alert-warning mb-4">
-                        <i class="ti ti-alert-circle"></i> Tidak ada dokter yang memiliki jadwal praktik pada tanggal ini.
+                        <i class="ti ti-alert-circle"></i> Belum ada penugasan dokter untuk poli dan tanggal ini.
                     </div>
                 `;
                 submitBtn.disabled = true;
@@ -211,6 +241,7 @@ document.getElementById('tanggalKunjungan').addEventListener('change', function(
             });
         })
         .catch(error => {
+            if (version !== choicesVersion) return;
             console.error('Error:', error);
             container.innerHTML = `
                 <div class="alert alert-danger mb-4">
@@ -231,6 +262,11 @@ let shiftStart = '';
 let shiftEnd = '';
 
 function loadBookedSlots() {
+    const version = ++slotsVersion;
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('timeBookingContainer').style.display = 'none';
+    document.getElementById('jamMulai').value = '';
+    document.getElementById('jamSelesai').value = '';
     const tanggal = document.getElementById('tanggalKunjungan').value;
     const dokterId = document.getElementById('selectedDokterId').value;
     const workScheduleId = document.getElementById('selectedWorkScheduleId').value;
@@ -240,6 +276,7 @@ function loadBookedSlots() {
     fetch(`/api/registrasi/booked-slots?tanggal=${tanggal}&dokter_id=${dokterId}&work_schedule_id=${workScheduleId}`)
         .then(response => response.json())
         .then(data => {
+            if (version !== slotsVersion) return;
             bookedSlots = data.booked_slots;
             shiftStart = data.shift_start;
             shiftEnd = data.shift_end;
@@ -271,15 +308,14 @@ function updateTimeHints() {
     const jamMulaiHint = document.getElementById('jamMulaiHint');
     const jamSelesaiHint = document.getElementById('jamSelesaiHint');
     
-    if (bookedSlots.length === 0) {
-        jamMulaiHint.textContent = `Tersedia: ${shiftStart} - ${shiftEnd}`;
-    } else {
-        // Find last booking end time
-        const sortedSlots = [...bookedSlots].sort((a, b) => timeToMinutes(b.end) - timeToMinutes(a.end));
-        const lastBookingEnd = sortedSlots[0].end;
-        jamMulaiHint.textContent = `Booking tersedia mulai: ${lastBookingEnd}`;
-    }
-    
+    const earliest = bookedSlots.reduce((time, slot) => slot.end > time ? slot.end : time, shiftStart);
+    const full = earliest >= shiftEnd;
+    jamMulaiHint.textContent = full ? 'Tidak ada waktu tersisa pada shift ini.' : `Tersedia: ${earliest} - ${shiftEnd}`;
+    jamMulaiPicker.set('minTime', full ? shiftEnd : earliest);
+    jamMulaiPicker.set('maxTime', shiftEnd);
+    document.getElementById('jamMulai').disabled = full;
+    document.getElementById('jamSelesai').disabled = full;
+
     jamSelesaiHint.textContent = 'Pilih jam mulai terlebih dahulu';
 }
 
@@ -460,6 +496,7 @@ function initTimePickers() {
             enableTime: true,
             noCalendar: true,
             time_24hr: true,
+            minuteIncrement: 1,
             dateFormat: "H:i",
             onChange: function(selectedDates, dateStr, instance) {
                 document.getElementById('jamMulai').dispatchEvent(new Event('change'));
@@ -472,6 +509,7 @@ function initTimePickers() {
             enableTime: true,
             noCalendar: true,
             time_24hr: true,
+            minuteIncrement: 1,
             dateFormat: "H:i",
             onChange: function(selectedDates, dateStr, instance) {
                 document.getElementById('jamSelesai').dispatchEvent(new Event('change'));

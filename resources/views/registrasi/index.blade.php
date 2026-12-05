@@ -50,6 +50,7 @@
                     <option value="">Semua</option>
                     <option value="menunggu" {{ request('search_status') == 'menunggu' ? 'selected' : '' }}>Menunggu</option>
                     <option value="dipanggil" {{ request('search_status') == 'dipanggil' ? 'selected' : '' }}>Dipanggil</option>
+                    <option value="diperiksa" {{ request('search_status') == 'diperiksa' ? 'selected' : '' }}>Sedang diperiksa</option>
                     <option value="selesai" {{ request('search_status') == 'selesai' ? 'selected' : '' }}>Selesai</option>
                     <option value="batal" {{ request('search_status') == 'batal' ? 'selected' : '' }}>Batal</option>
                   </select>
@@ -92,6 +93,8 @@
                     <span class="badge bg-secondary-500/10 text-secondary-500">Menunggu</span>
                   @elseif($registrasi->status == 'dipanggil')
                     <span class="badge bg-primary-500/10 text-primary-500">Dipanggil</span>
+                  @elseif($registrasi->status == 'diperiksa')
+                    <span class="badge bg-info">Sedang diperiksa</span>
                   @elseif($registrasi->status == 'selesai')
                     <span class="badge bg-success-500/10 text-success-500">Selesai</span>
                   @else

@@ -6,6 +6,7 @@ use App\Models\WorkSchedule;
 use App\Models\ScheduleAssignment;
 use App\Models\Dokter;
 use App\Models\Perawat;
+use App\Models\Poli;
 use Illuminate\Http\Request;
 
 class WorkScheduleController extends Controller
@@ -77,7 +78,8 @@ class WorkScheduleController extends Controller
         $dokters = Dokter::where('status', 'aktif')->get();
         $perawats = Perawat::where('status', 'aktif')->get();
 
-        $query = $workSchedule->assignments()->with('assignable');
+        $polis = Poli::where('status', 'aktif')->orderBy('nama')->get(['id', 'nama']);
+        $query = $workSchedule->assignments()->with(['assignable', 'poli']);
 
         if ($request->filled('search_staff')) {
             $searchStaff = $request->search_staff;
@@ -95,13 +97,13 @@ class WorkScheduleController extends Controller
             $query->where('day_of_week', 'like', '%' . $request->search_day . '%');
         }
 
-        if ($request->filled('search_room')) {
-            $query->where('room', 'like', '%' . $request->search_room . '%');
+        if ($request->filled('search_poli')) {
+            $query->whereRelation('poli', 'nama', 'like', '%' . $request->search_poli . '%');
         }
 
         $assignments = $query->paginate(10)->withQueryString();
 
-        return view('work-schedules.assign', compact('workSchedule', 'dokters', 'perawats', 'assignments'));
+        return view('work-schedules.assign', compact('workSchedule', 'dokters', 'perawats', 'polis', 'assignments'));
     }
 
     public function storeAssignment(Request $request, WorkSchedule $workSchedule)
@@ -111,7 +113,7 @@ class WorkScheduleController extends Controller
             'staff_id' => 'required|integer',
             'days' => 'required|array|min:1',
             'days.*' => 'in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu',
-            'room' => 'nullable|string',
+            'poli_id' => 'nullable|integer|exists:polis,id,status,aktif',
             'status' => 'required|in:active,inactive'
         ]);
 
@@ -126,7 +128,7 @@ class WorkScheduleController extends Controller
                     'day_of_week' => $day
                 ],
                 [
-                    'room' => $validated['room'],
+                    'poli_id' => $validated['poli_id'] ?? null,
                     'status' => $validated['status']
                 ]
             );

@@ -20,6 +20,9 @@
           </div>
         </div>
 
+        <div class="flex flex-wrap gap-2 mb-4" aria-label="Keterangan warna antrean">
+          <span v-for="(entry, status) in queueStatuses" :key="status" :style="statusStyle(status)" class="border rounded-full px-3 py-1 text-xs font-semibold">{{ entry.label }}</span>
+        </div>
         <!-- Day View -->
         <AntreanDayView v-if="currentView === 'day'" :selectedDate="selectedDate" :initialAntreans="antreans" :initialShifts="shifts" :initialDoktersByShift="doktersByShift" @dateChanged="fetchDataForDate" />
 
@@ -31,6 +34,7 @@
 </template>
 
 <script setup>
+import { queueStatuses, statusStyle } from '../status'
 import { ref } from 'vue'
 import AntreanDayView from './AntreanDayView.vue'
 import AntreanMonthView from './AntreanMonthView.vue'

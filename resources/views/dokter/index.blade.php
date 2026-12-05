@@ -171,7 +171,12 @@
               </div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Spesialisasi <span class="text-danger">*</span></label>
-                <input type="text" name="spesialisasi" class="form-control" style="border: none; border-bottom: 1px solid #E5E7EB; border-radius: 0; padding: 8px 0; height: 40px; font-size: 14px;" required>
+                <select name="spesialisasi" class="form-select choices-select" data-search-placeholder="Cari spesialisasi..." required>
+                  <option value="">Pilih Spesialisasi</option>
+                  @foreach($spesialisasis as $sp)
+                    <option value="{{ $sp->nama }}">{{ $sp->nama }}</option>
+                  @endforeach
+                </select>
               </div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">No. SIP <span class="text-danger">*</span></label>
@@ -237,7 +242,15 @@
               </div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Spesialisasi <span class="text-danger">*</span></label>
-                <input type="text" name="spesialisasi" class="form-control" style="border: none; border-bottom: 1px solid #E5E7EB; border-radius: 0; padding: 8px 0; height: 40px; font-size: 14px;" value="{{ $dokter->spesialisasi }}" required>
+                <select name="spesialisasi" class="form-select choices-select" data-search-placeholder="Cari spesialisasi..." required>
+                  <option value="">Pilih Spesialisasi</option>
+                  @if($dokter->spesialisasi && !$spesialisasis->contains('nama', $dokter->spesialisasi))
+                    <option value="{{ $dokter->spesialisasi }}" selected>{{ $dokter->spesialisasi }}</option>
+                  @endif
+                  @foreach($spesialisasis as $sp)
+                    <option value="{{ $sp->nama }}" {{ $dokter->spesialisasi === $sp->nama ? 'selected' : '' }}>{{ $sp->nama }}</option>
+                  @endforeach
+                </select>
               </div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">No. SIP <span class="text-danger">*</span></label>

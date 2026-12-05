@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Poli;
 use App\Models\Registrasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -20,6 +21,30 @@ class AntreanController extends Controller
 
     public function display(Request $request)
     {
+        $poliNames = Poli::whereNotNull('kode_antrean')->pluck('nama', 'kode_antrean')->all();
+        if ($request->query('contoh') === 'poli') {
+            $cards = [];
+            foreach (range('A', 'F') as $code) {
+                $first = $code === 'A' ? 2 : 1;
+                foreach (range($first, $first + 2) as $sequence) {
+                    $cards[$code][] = sprintf('%s%03d', $code, $sequence);
+                }
+            }
+
+            return view('antrean.display', [
+                'preview' => true,
+                'nextByCode' => $cards,
+                'poliNames' => $poliNames + [
+                    'A' => 'Poli Gigi Umum', 'B' => 'Poli Gigi Anak', 'C' => 'Poli Ortodonti',
+                    'D' => 'Poli Konservasi Gigi', 'E' => 'Poli Bedah Mulut', 'F' => 'Poli Periodonsia',
+                ],
+                'number' => 'A001',
+                'poli' => 'Poli Gigi Umum',
+                'room' => 'Ruang 01',
+                'counts' => ['Menunggu' => 18, 'Dipanggil' => 1, 'Selesai' => 0],
+            ]);
+        }
+
         $today = Registrasi::whereDate('tanggal_kunjungan', now('Asia/Jakarta')->toDateString());
         $numbered = (clone $today)->whereNotNull('no_antrean');
         $current = (clone $numbered)->with(['jadwalDokter:id,ruangan', 'poli:id,nama,ruangan'])
@@ -44,6 +69,7 @@ class AntreanController extends Controller
             'room' => $current?->poli?->ruangan ?? $current?->jadwalDokter?->ruangan,
             'waiting' => $waiting->take(3),
             'nextByCode' => $nextByCode,
+            'poliNames' => $poliNames,
             'counts' => [
                 'Menunggu' => $counts['menunggu'] ?? 0,
                 'Dipanggil' => $counts['dipanggil'] ?? 0,

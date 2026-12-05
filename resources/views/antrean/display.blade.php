@@ -4,67 +4,133 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Display Antrean · Dentalio</title>
+<link rel="stylesheet" href="{{ asset('assets/fonts/inter/inter.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/fonts/fontawesome.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/fonts/tabler-icons.min.css') }}">
 <style>
 * { box-sizing: border-box }
-body { margin: 0; font: 500 clamp(16px, 1.9vw, 38px)/1.35 system-ui, sans-serif; color: #182432; background: #eff4f8 }
-main { min-height: 100vh; min-height: 100dvh; padding: 2vmin; display: grid; gap: 2vmin; grid-template-rows: auto 1fr auto auto }
-header, footer, .current { background: #204d89; color: white }
-header, footer, section, article { border-radius: .6em }
-header { padding: .8em 1em; display: flex; align-items: center; gap: .7em }
-header small { display: block; font-size: .72em }
-time { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums }
-time span { white-space: nowrap }
-button { background: transparent; color: white; border: 0; font-size: 1.2em; cursor: pointer }
-#sound { font-size: .75em; border: 1px solid #ffffff80; border-radius: .5em; padding: .45em .65em }
-.panels, .stats { display: grid; gap: 1.4vmin; grid-template-columns: repeat(2,minmax(0,1fr)) }
-section, article { padding: 1em; background: white }
-.current, article, footer { text-align: center }
-.current { display: flex; flex-direction: column; justify-content: center; gap: .4em }
-.number { font-size: clamp(3rem,8vw,12rem); line-height: 1.15 }
-.room { background: white; color: #204d89; padding: .55em; border-radius: .4em }
-.next { display: flex; flex-direction: column }
-h1 { font-size: 1.1em; color: #204d89; margin: 0 }
-.queue-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5em; flex: 1; margin-top: .8em }
-.queue-card { text-align: center; padding: .65em .35em; border: 1px solid #cdddee; background: #f3f7fc; border-radius: .45em }
-.queue-card dt { margin-bottom: .45em; border-bottom: 1px solid #cdddee; padding-bottom: .4em; color: #536781; font-size: .85em; font-weight: 650 }
-.queue-card dd { margin: 0; color: #204d89; font-weight: 750; padding: .18em 0; font-size: clamp(1rem, 2.4vw, 3rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
-.queue-cards:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-dl.queue-cards { margin-bottom: 0 }
-.stats { grid-template-columns: repeat(3,1fr) }
-article { font-size: .85em }
-article strong { display: block; font-size: 1.6em; color: #204d89 }
-footer { padding: .7em; font-size: .8em }
-@media(max-width:600px) { .panels { grid-template-columns: 1fr } article { padding: .6em } }
+[hidden] { display: none !important }
+:root { color: #152140; background: #edf3fa; font: 500 clamp(14px, .84vw, 23px)/1.4 'Inter var', system-ui, sans-serif }
+body { margin: 0 }
+main { min-height: 100vh; min-height: 100dvh; padding: 1.5rem 1rem; display: grid; grid-template-rows: auto 1fr auto; gap: 1.2rem }
+header, .brand, .controls, .section-heading, .summary, .stats, .stat, .notice, button { display: flex; align-items: center }
+header, .summary, .section-heading { justify-content: space-between; gap: 1rem }
+header { min-height: 3.85rem }
+.brand { gap: .9rem }
+.brand-icon { display: grid; place-items: center; width: 3.35rem; height: 3.35rem; border-radius: 1rem; background: linear-gradient(140deg,#244be5,#13bba2); color: white; font-size: 1.65rem }
+.brand strong, time strong { display: block; line-height: 1.05; font-weight: 800 }
+.brand strong { font-size: 1.75rem; letter-spacing: -.04em }
+.brand small, time small, .section-heading span, .queue-card dt, .stat { color: #596b8c }
+.brand small, time small { display: block; font-size: 1rem; margin-top: .2rem }
+.controls { gap: 1.2rem }
+time { text-align: right; font-variant-numeric: tabular-nums }
+time strong { font-size: 2.25rem }
+time b { font-size: .95rem; color: #596b8c }
+button { cursor: pointer; gap: .5rem; justify-content: center; padding: .75rem 1.15rem; border-radius: 2rem; border: 1px solid #d6e2f8; background: white; color: inherit; font-family: inherit; font-size: 1rem; font-weight: 600 }
+button:hover { background: #f5f8ff }
+#fullscreen { width: 3rem; height: 3rem; padding: 0 }
+.panels { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 1.2rem }
+.current, .next { border-radius: 2rem; min-width: 0 }
+.current { color: white; background: radial-gradient(ellipse at 91% 100%,#164e80 0 16%,transparent 21%), radial-gradient(ellipse at 91% 0%, #3365fa,transparent 58%), linear-gradient(155deg,#1c3daf,#14296e); text-align: center; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; padding: 2.3rem 1rem; container-type: inline-size }
+.call-status { padding: .5rem .9rem; border-radius: 2rem; background: #ffffff26; font-weight: 700; letter-spacing: .09em; text-transform: uppercase }
+.call-status::before { content: ''; display: inline-block; width: .65rem; height: .65rem; margin-right: .65rem; border-radius: 50%; background: #18c7ae; box-shadow: 0 0 0 .35rem #18c7ae38 }
+.number { font-size: min(30cqw,32vh); font-weight: 850; line-height: 1; letter-spacing: -.045em; overflow-wrap: anywhere; max-width: 100% }
+.destination { display: grid; justify-items: center; gap: .85rem }
+.service { font-size: 2.25rem; font-weight: 750 }
+.room { background: white; color: #16296d; border-radius: 1.1rem; padding: .4rem 1.65rem; font-size: 1.9rem }
+.room::before { content: '→'; margin-right: .5em }
+.next { background: white; padding: 1.75rem 2.15rem 2rem; display: flex; flex-direction: column }
+h1 { font-size: 1.6rem; margin: 0; letter-spacing: -.025em }
+.queue-cards { flex: 1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin: .7rem 0 0 }
+.queue-cards:has(> :nth-child(4)):not(:has(> :nth-child(5))) { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.queue-card { display: flex; flex-direction: column; background: #f5f8fc; border-radius: 1.5rem; padding: 1.1rem; text-align: center; overflow-wrap: anywhere }
+.queue-card dt { display: grid; justify-items: center; gap: .5rem; border-bottom: 1px solid #d9e4f5; padding-bottom: .85rem }
+.queue-card dt b { display: grid; place-items: center; min-width: 3.55rem; min-height: 3.55rem; padding-inline: .3em; border-radius: 1.1rem; background: #254be3; color: white; font-size: 1.8rem; font-weight: 800 }
+.queue-card:nth-child(3n+2) dt b { background: #19bea9; color: #073d38 }
+.queue-card:nth-child(3n) dt b { background: #152140 }
+.queue-card dd { margin: 0; padding: .3em 0; font-size: clamp(1.4rem,2vw,3rem); font-weight: 750; font-variant-numeric: tabular-nums }
+.queue-card dd.empty { margin: auto 0; font-size: 1rem; font-weight: 500; color: #596b8c }
+.summary { padding: 1rem 1.2rem 1rem 1.6rem; border-radius: 1.5rem; background: white }
+.stats { flex-wrap: wrap }
+.stat { gap: .7rem; padding-inline: 1.3rem; line-height: 1; border-left: 1px solid #d8e2f4 }
+.stat:first-child { padding-left: 0; border: 0 }
+.stat strong { font-size: 2.45rem; font-weight: 800; color: #152140 }
+.stat:first-child strong { color: #254be3 }
+.notice { gap: .8rem; padding: 1rem 1.6rem; border-radius: 1rem; background: #152140; color: white }
+.notice i { color: #12d1b7 }
+.notice a { color: inherit }
+@media(min-width: 761px) { main { height: 100dvh; grid-template-rows: auto minmax(0,1fr) auto } }
+@media(max-height: 800px) and (min-width: 761px) {
+    .next:has(.queue-card:nth-child(4)) .queue-card { padding: .65rem }
+    .next:has(.queue-card:nth-child(4)) dd { font-size: 1.3rem; padding: .12em 0 }
+}
+@media(max-width: 760px) {
+    header, .summary, .controls { flex-wrap: wrap }
+    .controls { gap: .55rem }
+    .panels { grid-template-columns: 1fr }
+    .current { min-height: 22rem; padding: 1.5rem }
+    .number { font-size: min(26cqw,9rem) }
+    .next { padding: 1.2rem }
+    .queue-cards { min-height: 13rem; gap: .55rem }
+    .queue-card { padding: .7rem .4rem }
+    .summary { gap: 1rem }
+    .stat { padding-inline: .65rem }
+    .stat strong { font-size: 1.6rem }
+    .notice { flex: 1 1 100% }
+}
+@media(max-width: 480px) {
+    .controls { width: 100%; justify-content: space-between }
+    time { text-align: left }
+    time strong { font-size: 1.65rem }
+    .queue-cards:has(> :nth-child(4)) { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
 </style>
 </head>
 <body>
 <main>
-    <header><span aria-hidden="true">✚</span><div><strong>DENTALIO</strong><small>Sistem Informasi Antrean Pasien</small></div><time><span id="clock"></span><small id="date"></small></time><button id="sound" type="button" aria-pressed="false">Aktifkan suara</button><button id="fullscreen" type="button" aria-label="Alihkan layar penuh" title="Layar penuh">⛶</button></header>
+    <header>
+        <div class="brand"><span class="brand-icon"><i class="fas fa-tooth" aria-hidden="true"></i></span><div><strong>Dentalio</strong><small>Sistem Informasi Antrean Pasien</small></div></div>
+        <div class="controls">
+            <time><strong><span id="clock"></span> <b>WIB</b></strong><small id="date"></small></time>
+            @unless($preview ?? false)
+                <button id="sound" type="button" aria-pressed="false"><i class="ti ti-volume" aria-hidden="true"></i><span>Aktifkan suara</span></button>
+            @endunless
+            <button id="fullscreen" type="button" aria-label="Alihkan layar penuh" title="Layar penuh"><i class="ti ti-maximize" aria-hidden="true"></i></button>
+        </div>
+    </header>
     <div class="panels">
         <section class="current">
-            <span>NOMOR ANTREAN</span>
+            <span class="call-status">{{ $number ? 'Sedang dipanggil' : 'Menunggu panggilan' }}</span>
             <strong class="number">{{ $number ?? '—' }}</strong>
-            <span class="service">{{ $number ? ($poli ?? '') : 'Belum ada panggilan' }}</span>
-            <strong class="room" @if(!$room) hidden @endif>{{ $room }}</strong>
+            <div class="destination"><span class="service">{{ $number ? ($poli ?? '') : 'Belum ada panggilan' }}</span>
+                <strong class="room" @if(!$room) hidden @endif>{{ $room }}</strong></div>
         </section>
         <section class="next">
-            <h1>Antrean Berikutnya</h1>
+            <div class="section-heading"><h1>Antrean berikutnya</h1><span>Siap-siap, ya</span></div>
             <dl class="queue-cards">
                 @foreach($nextByCode as $code => $tickets)
                     <div class="queue-card">
-                        <dt>{{ $code }}</dt>
+                        <dt><b>{{ $code }}</b><span>{{ $poliNames[$code] ?? '' }}</span></dt>
                         @forelse($tickets as $ticket)
                             <dd>{{ $ticket }}</dd>
                         @empty
-                            <dd>—</dd>
+                            <dd class="empty">Belum ada</dd>
                         @endforelse
                     </div>
                 @endforeach
             </dl>
         </section>
     </div>
-    <div class="stats">@foreach($counts as $label => $total)<article>{{ $label }}<strong data-count="{{ $label }}">{{ $total }}</strong></article>@endforeach</div>
-    <footer>Mohon menunggu hingga nomor antrean Anda dipanggil.</footer>
+    <footer class="summary">
+        <div class="stats">@foreach($counts as $label => $total)<div class="stat"><strong data-count="{{ $label }}">{{ $total }}</strong>{{ $label }}</div>@endforeach</div>
+        <div class="notice"><i class="ti ti-clock" aria-hidden="true"></i><span id="notice-text">
+            @if($preview ?? false)
+                Pratinjau enam poli · <a href="{{ route('display-antrean') }}">Kembali ke antrean aktual</a>
+            @else
+                Mohon menunggu hingga nomor antrean Anda dipanggil.
+            @endif
+        </span></div>
+    </footer>
 </main>
 <script>
 const select = selector => document.querySelector(selector);
@@ -72,7 +138,7 @@ const clock = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour:
 const calendar = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'full' });
 function tick() {
     const now = new Date();
-    select('#clock').textContent = clock.format(now).replaceAll('.', ':') + ' WIB';
+    select('#clock').textContent = clock.format(now).replaceAll('.', ':');
     select('#date').textContent = calendar.format(now);
     select('time').dateTime = now.toISOString();
 }
@@ -82,6 +148,7 @@ const fullscreen = select('#fullscreen');
 fullscreen.hidden = !document.fullscreenEnabled;
 fullscreen.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 
+@unless($preview ?? false)
 const sound = select('#sound');
 const ownerKey = 'dentalio:audio-display';
 const tabId = String(Math.random());
@@ -96,18 +163,25 @@ function announce(call) {
     const destination = (call.poli || 'poli tujuan').trim().toLowerCase();
     const poli = /^poli\b/.test(destination) ? destination : 'poli ' + destination;
     const direction = Object.hasOwn(clips, poli) && poli.includes(' ') ? [poli] : ['menuju', ...poli.split(/\s+/)];
-    const [first, ...rest] = call.number.toLowerCase();
-    const prefixClip = 'prefix-' + first;
-    const prefix = Object.hasOwn(clips, prefixClip) ? [prefixClip] : ['nomor', first];
-    const words = [...prefix, ...rest, ...direction];
-    const keys = words.flatMap(word => Object.hasOwn(clips, word) ? [word] : Array.from(word))
-        .filter(key => Object.hasOwn(clips, key));
+    const ticket = call.number.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const code = ticket.match(/^[a-z]+/)?.[0] ?? '';
+    const digits = ticket.slice(code.length);
+    const destinationClips = direction.flatMap(word => Object.hasOwn(clips, word) ? [word] : Array.from(word));
+    const prefixKey = 'prefix-' + code;
+    const prefix = Object.hasOwn(clips, prefixKey)
+        ? [{ key: prefixKey, pause: 0.42 }]
+        : [{ key: 'nomor', pause: 0.2 }, ...Array.from(code, key => ({ key, pause: 0.25 }))];
+    const partsToRead = [
+        ...prefix,
+        ...Array.from(digits, (key, index) => ({ key, pause: index === digits.length - 1 ? 0.28 : 0.09 })),
+        ...destinationClips.map(key => ({ key, pause: 0.12 })),
+    ].filter(({ key }) => Object.hasOwn(clips, key));
     const rate = recording.sampleRate;
     const samples = recording.getChannelData(0);
-    const parts = keys.map(key => {
+    const parts = partsToRead.map(({ key, pause }) => {
         const [offset, duration] = clips[key];
         const first = Math.round(offset * rate);
-        return { pcm: samples.subarray(first, first + Math.round(duration * rate)), gap: Math.round(rate * (key.length === 1 ? 0.085 : 0.12)) };
+        return { pcm: samples.subarray(first, first + Math.round(duration * rate)), gap: Math.round(rate * pause) };
     });
     const buffer = audioContext.createBuffer(1, parts.reduce((n, part) => n + part.pcm.length + part.gap, 0), rate);
     let position = 0;
@@ -128,7 +202,7 @@ function mute() {
     if (audioContext) audioContext.close();
     audioContext = null;
     playAfter = 0;
-    sound.textContent = 'Aktifkan suara';
+    select('#sound span').textContent = 'Aktifkan suara';
     sound.setAttribute('aria-pressed', 'false');
 }
 
@@ -140,7 +214,7 @@ sound.onclick = async () => {
         await audioContext.resume();
         if (!recording) {
             const base = @json(asset('assets/audio'));
-            const responses = await Promise.all(['json', 'wav'].map(ext => fetch(base + '/antrean-id.' + ext + '?v=4')));
+            const responses = await Promise.all(['json', 'wav'].map(ext => fetch(base + '/antrean-id.' + ext + '?v=9')));
             if (responses.some(response => !response.ok)) throw new Error('Audio tidak tersedia');
             clips = await responses[0].json();
             recording = await audioContext.decodeAudioData(await responses[1].arrayBuffer());
@@ -148,11 +222,11 @@ sound.onclick = async () => {
         localStorage.setItem(ownerKey, tabId);
         soundEnabled = true;
         sound.setAttribute('aria-pressed', 'true');
-        sound.textContent = 'Matikan suara';
+        select('#sound span').textContent = 'Matikan suara';
         refresh();
     } catch {
         mute();
-        sound.textContent = 'Coba aktifkan suara';
+        select('#sound span').textContent = 'Coba aktifkan suara';
     } finally {
         sound.disabled = false;
     }
@@ -187,6 +261,7 @@ async function refresh() {
             if (play && soundEnabled && localStorage.getItem(ownerKey) === tabId) announce(call);
         }
         lastCall = data.calledAt;
+        select('.call-status').textContent = data.number ? 'Sedang dipanggil' : 'Menunggu panggilan';
         select('.number').textContent = data.number ?? '—';
         select('.service').textContent = data.number ? (data.poli ?? '') : 'Belum ada panggilan';
         select('.room').textContent = data.room ?? '';
@@ -195,19 +270,25 @@ async function refresh() {
             const card = document.createElement('div');
             card.className = 'queue-card';
             const label = document.createElement('dt');
-            label.textContent = code;
+            const poliName = data.poliNames[code];
+            const badge = document.createElement('b');
+            badge.textContent = code;
+            const name = document.createElement('span');
+            name.textContent = poliName ?? '';
+            label.append(badge, name);
             card.append(label);
-            for (const ticket of tickets.length ? tickets : ['—']) {
+            for (const ticket of tickets.length ? tickets : ['Belum ada']) {
                 const number = document.createElement('dd');
+                if (!tickets.length) number.className = 'empty';
                 number.textContent = ticket;
                 card.append(number);
             }
             return card;
         }));
         document.querySelectorAll('[data-count]').forEach(el => el.textContent = data.counts[el.dataset.count]);
-        select('footer').textContent = 'Mohon menunggu hingga nomor antrean Anda dipanggil.';
+        select('#notice-text').textContent = 'Mohon menunggu hingga nomor antrean Anda dipanggil.';
     } catch {
-        select('footer').textContent = 'Pembaruan antrean tertunda. Menampilkan data terakhir.';
+        select('#notice-text').textContent = 'Pembaruan antrean tertunda. Menampilkan data terakhir.';
     } finally {
         fetching = false;
         timer = setTimeout(refresh, pending ? 0 : 1000);
@@ -222,6 +303,7 @@ document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refresh();
 });
 refresh();
+@endunless
 </script>
 </body>
 </html>

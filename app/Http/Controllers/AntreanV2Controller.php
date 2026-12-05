@@ -88,8 +88,8 @@ class AntreanV2Controller extends Controller
         
         $doktersByShift = [];
         foreach ($shifts as $shift) {
-            $doktersByShift[$shift['id']] = Dokter::whereHas('scheduleAssignments', function($query) use ($hariIni, $shift) {
-                    $query->where('work_schedule_id', $shift['id'])
+            $doktersByShift[$shift['id']] = Dokter::withWhereHas('scheduleAssignments', function($query) use ($hariIni, $shift) {
+                    $query->with('poli:id,nama,kode_antrean')->where('work_schedule_id', $shift['id'])
                           ->where('day_of_week', $hariIni)
                           ->where('status', 'active');
                 })

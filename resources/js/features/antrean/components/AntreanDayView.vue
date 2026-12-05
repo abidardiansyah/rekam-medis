@@ -90,7 +90,9 @@
               <img :src="doctor.foto || 'https://i.pravatar.cc/150?img=1'" :alt="doctor.nama" class="w-9 h-9 rounded-full object-cover flex-shrink-0" />
               <div class="flex-1 min-w-0">
                 <div class="text-sm font-semibold text-gray-900 truncate">{{ doctor.nama }}</div>
-                <div class="text-xs text-gray-500 truncate">{{ doctor.spesialisasi }}</div>
+                <div v-for="assignment in doctor.schedule_assignments" :key="assignment.id" class="text-xs text-gray-500">
+                  {{ assignment.poli?.nama || 'Poli belum diatur' }}<span v-if="assignment.poli?.kode_antrean"> ({{ assignment.poli.kode_antrean }})</span>
+                </div>
               </div>
             </div>
 

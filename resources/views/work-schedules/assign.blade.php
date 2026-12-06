@@ -13,12 +13,9 @@
     subtitle="Atur tenaga medis dan poli untuk shift ini."
     :stats="['Shift' => $workSchedule->name, 'Dokter tersedia' => $dokters->count(), 'Perawat tersedia' => $perawats->count(), 'Poli tersedia' => $polis->count()]" />
 
-<div class="row">
-  <div class="col-12" style="padding-left: 0; padding-right: 0;">
-    <div style="display: flex; gap: 20px; width: 100%;">
+<div class="assignment-layout">
       <!-- Assignment Form -->
-      <div style="flex: 0 0 45%; max-width: 45%; min-width: 0; box-sizing: border-box;">
-        <div class="card" style="height: 100%;">
+      <div class="card">
           <div class="card-header" style="padding: 16px 20px; border-bottom: 1px solid #E5E7EB;">
             <h5 style="margin: 0; font-size: 15px; font-weight: 600;">Add New Assignment</h5>
           </div>
@@ -122,11 +119,9 @@
             </form>
           </div>
         </div>
-      </div>
 
       <!-- Current Assignments -->
-      <div style="flex: 0 0 55%; max-width: 55%; min-width: 0; box-sizing: border-box;">
-        <div class="card" style="height: 100%;">
+      <div class="card">
           <div class="card-header" style="padding: 16px 20px; border-bottom: 1px solid #E5E7EB;">
             <h5 style="margin: 0; font-size: 15px; font-weight: 600;">Current Assignments</h5>
           </div>
@@ -221,24 +216,25 @@
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 </div>
 
+@push('styles')
 <style>
-@media (max-width: 991px) {
-  .col-12 > div[style*="grid-template-columns"] {
-    display: block !important;
-  }
-  .col-12 > div[style*="grid-template-columns"] > div {
-    margin-bottom: 20px;
-  }
-  .col-12 > div[style*="grid-template-columns"] > div:last-child {
-    margin-bottom: 0;
-  }
+.assignment-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  align-items: start;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+.assignment-layout > .card {min-width: 0; margin: 0}
+.assignment-layout .table-responsive {overflow-x: auto}
+.assignment-layout #paginationContainer ul {flex-wrap: wrap; justify-content: flex-end}
+@media (max-width: 1100px) {
+  .assignment-layout {grid-template-columns: minmax(0, 1fr)}
 }
 </style>
+@endpush
 
 <script>
 const dokters = @json($dokters);

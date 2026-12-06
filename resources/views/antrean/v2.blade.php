@@ -4,8 +4,8 @@
 
 @section('breadcrumb')
 <li><a href="{{ route('dashboard') }}">Home</a></li>
-  <li><span>Registrasi</span></li>
-  <li aria-current="page">Antrean V2</li>
+  <li><span>Layanan</span></li>
+  <li aria-current="page">Manajemen Antrean</li>
 @endsection
 
 @section('content')

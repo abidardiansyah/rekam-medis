@@ -39,15 +39,17 @@
     .page-overview dd {margin:2px 0 0;font-size:clamp(20px,2vw,24px);font-weight:600;line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
     @media(max-width:850px){.page-overview dl{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.page-overview.card{padding:16px}}
   </style>
+  <link rel="stylesheet" href="{{ asset('assets/css/clinic-shell.css') }}">
   @stack('styles')
 </head>
-<body>
+<body class="clinic-shell">
   <div class="loader-bg fixed inset-0 bg-white dark:bg-themedark-cardbg z-[1034]">
     <div class="loader-track h-[5px] w-full inline-block absolute overflow-hidden top-0">
       <div class="loader-fill w-[300px] h-[5px] bg-primary-500 absolute top-0 left-0 transition-[transform_0.2s_linear] origin-left animate-[2.1s_cubic-bezier(0.65,0.815,0.735,0.395)_0s_infinite_normal_none_running_loader-animate]"></div>
     </div>
   </div>
   
+  <div class="clinic-frame">
   @include('components.sidebar')
   @include('components.topbar')
   
@@ -57,6 +59,7 @@
     </div>
   </div>
   
+  </div>
   <footer class="pc-footer">
     <div class="footer-wrapper container-fluid mx-10">
       <div class="grid grid-cols-12 gap-1.5">
@@ -215,5 +218,6 @@
   <script src="{{ asset('assets/js/component.js') }}"></script>
   <script src="{{ asset('assets/js/theme.js') }}"></script>
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  <script src="{{ asset('assets/js/clinic-shell.js') }}"></script>
 </body>
 </html>

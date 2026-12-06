@@ -49,9 +49,12 @@ const fetchDataForDate = (date) => {
 </script>
 
 <style scoped>
-.queue-page {display:grid;gap:16px;min-width:0}
-:global(.pc-container .pc-content:has(#antrean-scheduler-v2)) {padding-top:16px}
-.scheduler {min-width:0;border-radius:20px;box-shadow:0 12px 36px #3339580c}
+:global(.clinic-frame .pc-content:has(#antrean-scheduler-v2)) {height:100%}
+:global(#antrean-scheduler-v2) {flex:1;min-height:0;min-width:0}
+.queue-page {display:flex;flex-direction:column;height:100%;gap:16px;min-width:0}
+.scheduler {flex:1;min-width:0;min-height:0;margin:0;border:1px solid var(--shell-border);border-radius:20px;box-shadow:var(--shell-shadow);background:var(--shell-panel);overflow:auto}
+.scheduler>.card-body {padding:24px}
+@media(max-width:850px),(max-height:580px){.queue-page{height:auto;min-height:100%}.scheduler{flex:1 0 auto;overflow:visible}.scheduler>.card-body{padding:14px}}
 .tools {display:flex;align-items:center;flex-wrap:wrap;gap:14px;border-bottom:1px solid #8993ab33;margin-bottom:12px}
 .tools button {padding:12px 0;font-size:12px;font-weight:700;text-transform:uppercase;color:#828ca5;border-bottom:2px solid transparent}
 .tools button[aria-pressed=true] {color:inherit;border-color:currentColor}

@@ -15,14 +15,15 @@
 </style>
 @endpush
 
+@section('breadcrumb')
+<li><a href="{{ route('dashboard') }}">Home</a></li>
+  <li><a href="{{ route('registrasi.index') }}">Registrasi</a></li>
+  <li aria-current="page">Registrasi Baru</li>
+@endsection
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
-    <ul class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="{{ route('registrasi.index') }}">Registrasi</a></li>
-      <li class="breadcrumb-item" aria-current="page">Registrasi Baru</li>
-    </ul>
     <div class="page-header-title">
       <h2 class="mb-0">Registrasi Baru</h2>
     </div>

@@ -2,14 +2,15 @@
 
 @section('title', 'Data Pasien')
 
+@section('breadcrumb')
+<li><a href="{{ route('dashboard') }}">Home</a></li>
+  <li><span>Layanan</span></li>
+  <li aria-current="page">Pasien</li>
+@endsection
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
-    <ul class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="javascript: void(0)">Layanan</a></li>
-      <li class="breadcrumb-item" aria-current="page">Pasien</li>
-    </ul>
     <div class="page-header-title">
       <h2 class="mb-0">Data Pasien</h2>
     </div>
@@ -110,33 +111,7 @@
           </table>
         </div>
         <div id="paginationContainer">
-        @if($pasiens->hasPages())
-        <div class="mt-4 flex justify-end pr-4">
-          <nav aria-label="Page navigation">
-            <ul class="flex *:*:inline-block *:*:px-3 *:*:py-1.5 *:border *:border-theme-border *:dark:border-themedark-border hover:*:bg-secondary-300/10">
-              @if($pasiens->onFirstPage())
-                <li class="ltr:rounded-l-lg rtl:rounded-r-lg select-none !bg-secondary-500/10"><span>Previous</span></li>
-              @else
-                <li class="ltr:rounded-l-lg rtl:rounded-r-lg"><a href="{{ $pasiens->previousPageUrl() }}">Previous</a></li>
-              @endif
-              
-              @foreach($pasiens->getUrlRange(1, $pasiens->lastPage()) as $page => $url)
-                @if($page == $pasiens->currentPage())
-                  <li class="!bg-primary-500 !text-white !border-primary-500"><span>{{ $page }}</span></li>
-                @else
-                  <li><a href="{{ $url }}">{{ $page }}</a></li>
-                @endif
-              @endforeach
-              
-              @if($pasiens->hasMorePages())
-                <li class="ltr:rounded-r-lg rtl:rounded-l-lg"><a href="{{ $pasiens->nextPageUrl() }}">Next</a></li>
-              @else
-                <li class="ltr:rounded-r-lg rtl:rounded-l-lg select-none !bg-secondary-500/10"><span>Next</span></li>
-              @endif
-            </ul>
-          </nav>
-        </div>
-        @endif
+        @include('components.table-pagination', ['paginator' => $pasiens])
         </div>
       </div>
     </div>

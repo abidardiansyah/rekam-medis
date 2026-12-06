@@ -1,115 +1,58 @@
 <template>
-  <div class="space-y-6">
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-4">
-      <div class="flex items-center gap-2">
-        <button @click="goToPreviousDay" class="btn btn-sm btn-outline-secondary">
-          <i class="ti ti-chevron-left"></i>
+  <div class="daily">
+    <header class="day-tools">
+      <span v-for="(entry,key) in queueStatuses" :key="key" class="legend" :class="key">{{ entry.label }} <b>{{ counts[key] || 0 }}</b></span>
+      <nav><small>{{ counts.selesai || 0 }}/{{ antreans.length }} selesai</small>
+        <button aria-label="Hari sebelumnya" @click="goToPreviousDay">‹</button>
+        <strong>{{ formattedDate }}</strong>
+        <button aria-label="Hari berikutnya" @click="goToNextDay">›</button>
+        <button class="today" @click="goToToday">Hari ini</button>
+      </nav>
+    </header>
+    <section v-for="shift in shiftsWithDoctors" :key="shift.id" class="shift">
+      <div class="timeline-grid" :style="getGridStyle(shift)">
+        <button class="shift-title" :aria-expanded="!isShiftCollapsed(shift.id)" @click="toggleShift(shift.id)">
+          {{ isShiftCollapsed(shift.id) ? '›' : '⌄' }} {{ shift.name }} <small>{{ shift.doctors.length }} dr · {{ shift.visits.length }} ps</small>
         </button>
-        <button @click="goToToday" class="btn btn-sm btn-primary">Hari Ini</button>
-        <button @click="goToNextDay" class="btn btn-sm btn-outline-secondary">
-          <i class="ti ti-chevron-right"></i>
-        </button>
-      </div>
-      <h2 class="text-lg font-semibold">{{ formattedDate }}</h2>
-    </div>
-
-    <!-- Shift Sections -->
-    <div v-for="shift in shiftsWithDoctors" :key="shift.id" class="border rounded-lg bg-white shadow-sm overflow-hidden mb-4">
-      <!-- Shift Header -->
-      <div @click="toggleShift(shift.id)" class="px-6 py-3 border-b flex items-center justify-between bg-gradient-to-r from-gray-50 to-gray-100 cursor-pointer hover:from-gray-100 hover:to-gray-200 transition-colors" :style="{ borderLeftWidth: '4px', borderLeftColor: shift.color }">
-        <div class="flex items-center gap-3">
-          <i :class="['ti', isShiftCollapsed(shift.id) ? 'ti-chevron-right' : 'ti-chevron-down', 'text-gray-600']"></i>
-          <div>
-            <h3 class="font-semibold text-gray-900">{{ shift.name }}</h3>
-            <p class="text-sm text-gray-500">{{ shift.start_time }} - {{ shift.end_time }}</p>
-          </div>
+        <div v-for="hour in getHoursForShift(shift)" :key="hour.hour" class="hour">
+          {{ hour.label }}
+          <span v-if="isCurrentHour(hour.hour)" class="now-label" :style="{left: 'clamp(30px, ' + clockPosition + '%, calc(100% - 30px))'}">{{ clockLabel }}</span>
         </div>
-        <span class="px-3 py-1 rounded-full text-xs font-semibold text-white" :style="{ backgroundColor: shift.color }">
-          {{ shift.doctors.length }} {{ shift.doctors.length === 1 ? 'Doctor' : 'Doctors' }}
-        </span>
-      </div>
-
-      <!-- Horizontal Timeline -->
-      <div v-show="!isShiftCollapsed(shift.id)" class="overflow-x-auto" style="overflow-y: visible;">
-        <!-- Empty State with Skeleton -->
-        <div v-if="shift.doctors.length === 0" class="p-8">
-          <div class="flex flex-col items-center gap-4 text-center">
-            <!-- Animated Icon -->
-            <div class="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center animate-pulse">
-              <i class="ti ti-calendar-off text-4xl text-gray-400"></i>
+        <template v-if="!isShiftCollapsed(shift.id)">
+          <template v-for="(doctor,index) in shift.doctors" :key="doctor.id">
+            <div class="doctor">
+              <img v-if="doctor.foto && !failedPhotos.has(doctor.foto)" :src="doctorPhotoUrl(doctor.foto)" alt="" class="avatar doctor-photo" @error="failedPhotos.add(doctor.foto)">
+              <b v-else class="avatar">{{ doctor.nama.replace(/^dr[.\s]+/i,'').split(' ').slice(0,2).map(n=>n[0]).join('') }}</b>
+              <div><strong :title="doctor.nama">{{ doctor.nama }}</strong>
+                <small v-for="assignment in doctor.schedule_assignments" :key="assignment.id">{{ assignment.poli?.nama || 'Poli belum diatur' }} {{ assignment.poli?.kode_antrean ? '('+assignment.poli.kode_antrean+')' : '' }}</small>
+              </div>
+              <small class="doctor-count" title="Kunjungan selesai / total">{{ doctor.completed }}/{{ doctor.total }}</small>
             </div>
-            
-            <!-- Message -->
-            <div class="space-y-2">
-              <p class="text-gray-600 font-semibold text-base">Tidak ada jadwal dokter</p>
-              <p class="text-sm text-gray-500">Belum ada dokter yang terjadwal pada shift ini</p>
-            </div>
-            
-            <!-- Skeleton Cards -->
-            <div class="w-full max-w-2xl mt-4 space-y-3">
-              <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg animate-pulse">
-                <div class="w-12 h-12 rounded-full bg-gray-200"></div>
-                <div class="flex-1 space-y-2">
-                  <div class="h-4 bg-gray-200 rounded w-3/4"></div>
-                  <div class="h-3 bg-gray-200 rounded w-1/2"></div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg animate-pulse">
-                <div class="w-12 h-12 rounded-full bg-gray-200"></div>
-                <div class="flex-1 space-y-2">
-                  <div class="h-4 bg-gray-200 rounded w-2/3"></div>
-                  <div class="h-3 bg-gray-200 rounded w-1/3"></div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg animate-pulse">
-                <div class="w-12 h-12 rounded-full bg-gray-200"></div>
-                <div class="flex-1 space-y-2">
-                  <div class="h-4 bg-gray-200 rounded w-4/5"></div>
-                  <div class="h-3 bg-gray-200 rounded w-2/5"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Timeline Grid -->
-        <div v-else class="timeline-grid" :style="getGridStyle(shift)">
-          <!-- Time Header -->
-          <div class="timeline-header-cell">
-            <span class="text-sm font-semibold text-gray-700">Dokter</span>
-          </div>
-          <div v-for="hour in getHoursForShift(shift)" :key="`header-${hour.hour}`" class="timeline-time-cell">
-            <span class="text-xs font-semibold text-gray-600">{{ hour.label }}</span>
-          </div>
-
-          <!-- Doctor Rows -->
-          <template v-for="(doctor, index) in shift.doctors" :key="doctor.id">
-            <!-- Doctor Name Column -->
-            <div :class="['timeline-doctor-cell', index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50']">
-              <img :src="doctor.foto || 'https://i.pravatar.cc/150?img=1'" :alt="doctor.nama" class="w-9 h-9 rounded-full object-cover flex-shrink-0" />
-              <div class="flex-1 min-w-0">
-                <div class="text-sm font-semibold text-gray-900 truncate">{{ doctor.nama }}</div>
-                <div v-for="assignment in doctor.schedule_assignments" :key="assignment.id" class="text-xs text-gray-500">
-                  {{ assignment.poli?.nama || 'Poli belum diatur' }}<span v-if="assignment.poli?.kode_antrean"> ({{ assignment.poli.kode_antrean }})</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Timeline Cells -->
-            <div v-for="hour in getHoursForShift(shift)" :key="`${doctor.id}-${hour.hour}`" :class="['timeline-track-cell', index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50']">
-              <div v-for="event in getEventsForDoctorAtHour(doctor.id, hour.hour, shift)" :key="event.id" :style="getEventPositionInCell(event, shift)" class="timeline-event">
-                 <div class="event-card" :style="statusStyle(event.status)" :title="displayStatus(event.status)?.label" @click="showDetail(event)">
-                  <div class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: currentColor"></div>
-                  <span class="text-xs font-medium">{{ event.pasien.nama }}</span>
-                </div>
-              </div>
+            <div v-for="hour in getHoursForShift(shift)" :key="hour.hour" class="track" :class="{alternate:index%2, current:isCurrentHour(hour.hour)}">
+              <i v-if="isCurrentHour(hour.hour)" class="now-line" :style="{left: clockPosition + '%'}"></i>
+              <button v-for="event in getEventsForDoctorAtHour(doctor.id,hour.hour,shift)" :key="event.id" class="ticket" :class="[event.status, { dimmed: !matchesSearch(event) }]" :style="getEventPositionInCell(event,shift)" :title="event.pasien.nama" @click="previewVisit(event,$event)">{{ event.pasien.nama }}</button>
             </div>
           </template>
-        </div>
+        </template>
       </div>
+      <p v-if="!isShiftCollapsed(shift.id) && !shift.doctors.length" class="p-3 text-muted">Tidak ada jadwal dokter</p>
+    </section>
+    <div ref="preview" popover class="visit-preview">
+      <template v-if="selectedEvent">
+        <header class="preview-head">
+          <b class="preview-avatar">{{ selectedEvent.dokter.nama.replace(/^dr[g]?[.\s]+/i,'').trim().split(/\s+/).slice(0,2).map(word => word[0]).join('') }}</b>
+          <span :title="selectedEvent.dokter.nama">{{ selectedEvent.dokter.nama }}</span>
+          <button type="button" aria-label="Tutup ringkasan" @click="preview.hidePopover()"><i class="ti ti-x"></i></button>
+        </header>
+        <h4>{{ selectedEvent.pasien.nama }}</h4>
+        <p class="preview-meta">No. RM {{ selectedEvent.pasien.no_rm || '—' }} · Antrean {{ selectedEvent.no_antrean || '—' }}</p>
+        <p class="preview-line"><i class="ti ti-clock"></i>{{ (selectedEvent.jam_mulai || selectedEvent.jam_kunjungan).slice(0,5) }} – {{ selectedEvent.jam_selesai?.slice(0,5) || '—' }}<span v-if="durationMinutes !== null">· {{ durationMinutes }} menit</span></p>
+        <p class="preview-line"><i class="ti ti-home"></i>{{ previewPoli?.nama || 'Poli belum diatur' }} {{ previewPoli?.kode_antrean ? '(' + previewPoli.kode_antrean + ')' : '' }}</p>
+        <div class="preview-status">Status: <b>{{ displayStatus(selectedEvent.status)?.label }}</b></div>
+        <footer><button class="preview-call" v-if="selectedEvent.status === 'menunggu' && selectedEvent.poli_id && selectedEvent.tanggal_kunjungan === todayWib()" @click="openCall">Panggil pasien</button>
+          <button class="preview-detail" @click="preview.hidePopover(); showDetail(selectedEvent)">Detail</button></footer>
+      </template>
     </div>
-
     <dialog ref="callDialog" class="call-dialog" aria-labelledby="call-heading" aria-describedby="call-description">
       <form method="dialog">
         <div class="call-content">
@@ -209,16 +152,20 @@
 </template>
 
 <script setup>
-import { displayStatus, statusStyle } from '../status'
-import { ref, computed, watch, onMounted } from 'vue'
+import { queueStatuses, displayStatus, statusStyle } from '../status'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import axios from 'axios'
 
 const props = defineProps({
+  search: {type:String, default:''},
   selectedDate: Date,
   initialAntreans: Array,
   initialShifts: Array,
   initialDoktersByShift: Object
 })
+
+const failedPhotos = ref(new Set())
+const doctorPhotoUrl = photo => /^(https?:\/\/|\/)/i.test(photo) ? photo : '/storage/' + photo
 
 const emit = defineEmits(['dateChanged'])
 
@@ -273,18 +220,77 @@ watch(() => props.selectedDate, (newDate, oldDate) => {
   }
 })
 
+const syncQueue = event => {
+  if (event.key === 'dentalio:antrean-updated') fetchDataForDate(currentDate.value)
+}
+onUnmounted(() => window.removeEventListener('storage', syncQueue))
 onMounted(() => {
-  if (!props.initialShifts || props.initialShifts.length === 0) {
+  window.addEventListener('storage', syncQueue)
+  if (formatDateForAPI(currentDate.value) !== todayWib() || !props.initialShifts?.length) {
     fetchDataForDate(currentDate.value)
   }
 })
 
-const shiftsWithDoctors = computed(() => {
-  return shifts.value.map(shift => ({
-    ...shift,
-    doctors: doktersByShift.value[shift.id] || []
-  }))
+const counts = computed(() => antreans.value.reduce((sum,event) => {
+  sum[event.status] = (sum[event.status] || 0) + 1
+  return sum
+}, {}))
+const searchTerm = computed(() => props.search.trim().toLowerCase())
+const matchesSearch = event => !searchTerm.value || event.pasien?.nama?.toLowerCase().includes(searchTerm.value)
+const shiftsWithDoctors = computed(() => shifts.value.map(shift => {
+  const hours = getHoursForShift(shift).map(slot => slot.hour)
+  const doctors = doktersByShift.value[shift.id] || []
+  const visits = antreans.value.filter(event => doctors.some(d => d.id === event.dokter_id) && (!event.work_schedule_id || event.work_schedule_id === shift.id) && hours.includes(Number((event.jam_mulai || event.jam_kunjungan).slice(0,2))))
+  return {...shift, visits, doctors: doctors.map(doctor => {
+    const bookings = visits.filter(event => event.dokter_id === doctor.id)
+    return {...doctor, total: bookings.length, completed: bookings.filter(event => event.status === 'selesai').length}
+  })}
+}))
+const clock = ref(new Date())
+const clockFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
 })
+const clockLabel = computed(() => clockFormat.format(clock.value))
+const clockPosition = computed(() => (clock.value.getUTCMinutes() * 60 + clock.value.getUTCSeconds()) / 36)
+let clockTimer
+function syncClock() {
+  clearTimeout(clockTimer)
+  clock.value = new Date()
+  clockTimer = setTimeout(syncClock, 1000 - clock.value.getMilliseconds())
+}
+onMounted(() => {
+  syncClock()
+  document.addEventListener('visibilitychange', syncClock)
+})
+onUnmounted(() => {
+  clearTimeout(clockTimer)
+  document.removeEventListener('visibilitychange', syncClock)
+})
+const isCurrentHour = hour => formatDateForAPI(currentDate.value) === todayWib() && Number(clockLabel.value.slice(0,2)) === hour
+const previewPoli = computed(() => selectedEvent.value?.poli || selectedEvent.value?.schedule_assignment?.poli)
+const durationMinutes = computed(() => {
+  const event = selectedEvent.value
+  const start = event?.jam_mulai || event?.jam_kunjungan
+  if (!start || !event.jam_selesai) return null
+  const minutes = time => Number(time.slice(0,2)) * 60 + Number(time.slice(3,5))
+  return (minutes(event.jam_selesai) - minutes(start) + 1440) % 1440
+})
+const preview = ref(null)
+async function previewVisit(event, click) {
+  if (!preview.value.showPopover) return showDetail(event)
+  const rect = click.currentTarget.getBoundingClientRect()
+  selectedEvent.value = event
+  await nextTick()
+  preview.value.showPopover()
+  const panel = preview.value
+  panel.style.left = Math.max(8,Math.min(rect.left,innerWidth-panel.offsetWidth-8))+'px'
+  panel.style.top = (rect.bottom+panel.offsetHeight+8 < innerHeight ? rect.bottom+4 : Math.max(8,rect.top-panel.offsetHeight-4))+'px'
+}
+function openCall() {
+  preview.value.hidePopover()
+  showDetail(selectedEvent.value)
+  callDialog.value.showModal()
+}
 
 const toggleShift = (shiftId) => {
   collapsedShifts.value[shiftId] = !collapsedShifts.value[shiftId]
@@ -308,7 +314,7 @@ const getHoursForShift = (shift) => {
 const getGridStyle = (shift) => {
   const hours = getHoursForShift(shift)
   return {
-    gridTemplateColumns: `224px repeat(${hours.length}, 1fr)`
+    gridTemplateColumns: `195px repeat(${hours.length}, minmax(95px,1fr))`
   }
 }
 
@@ -436,97 +442,46 @@ const goToToday = () => {
 </script>
 
 <style scoped>
-.timeline-grid {
-  display: grid;
-  min-width: 1200px;
-  border-collapse: collapse;
-  overflow: visible;
-}
-
-.timeline-header-cell {
-  background: linear-gradient(to right, rgb(249 250 251), rgb(243 244 246));
-  border-right: 1px solid rgb(229 231 235);
-  border-bottom: 1px solid rgb(229 231 235);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  background-color: white;
-  overflow: visible;
-}
-
-.timeline-time-cell {
-  background: linear-gradient(to right, rgb(249 250 251), rgb(243 244 246));
-  border-right: 1px solid rgb(229 231 235);
-  border-bottom: 1px solid rgb(229 231 235);
-  padding: 10px 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  overflow: visible;
-}
-
-.timeline-doctor-cell {
-  border-right: 1px solid rgb(229 231 235);
-  border-bottom: 1px solid rgb(229 231 235);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  overflow: visible;
-}
-
-.timeline-track-cell {
-  border-right: 1px solid rgb(229 231 235);
-  border-bottom: 1px solid rgb(229 231 235);
-  position: relative;
-  min-height: 64px;
-  overflow: visible;
-}
-
-.timeline-event {
-  position: absolute;
-  padding: 0;
-  z-index: 10;
-  overflow: visible;
-  pointer-events: auto;
-}
-
-.event-card {
-  height: 32px;
-  border-radius: 6px;
-  padding: 0 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-  border-width: 1px;
-  border-style: solid;
-  box-sizing: border-box;
-  white-space: nowrap;
-  overflow: hidden;
-  position: relative;
-  z-index: 10;
-  min-width: 60px;
-  pointer-events: auto;
-}
-
-.event-card span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex: 1;
-  min-width: 0;
-}
-
-.event-card:hover {
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-  transform: scale(1.02);
-  z-index: 100 !important;
-}
-
+.daily {font-size:13px}
+.day-tools,.day-tools nav,.visit-preview footer {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.day-tools nav {margin-inline-start:auto}
+.day-tools nav button {background:#eef0f7;color:#363c60;padding:5px 11px;border-radius:20px}
+.day-tools nav .today {background:#363c60;color:white}
+.legend {display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:4px 9px;color:#30354f}
+.legend b {background:#ffffffc9;border-radius:12px;padding:0 5px}
+.menunggu {background:#ffdcba}.dipanggil {background:#bcefdc}.diperiksa {background:#d7cffb}.selesai {background:#e1e5ec}.batal {background:#ffc8d8}
+.shift {overflow-x:auto;margin-top:15px;padding-bottom:3px}
+.timeline-grid {display:grid}
+.hour,.shift-title {height:30px;align-content:center;text-align:start;font-size:12px}
+.hour {position:relative;color:#727d99;padding-inline:6px}
+.shift-title {font-weight:700;text-transform:uppercase}.shift-title small,.doctor small {font-weight:400;color:#79849e}
+.doctor {display:flex;align-items:center;gap:9px;min-width:0;padding-right:8px}
+.doctor div {min-width:0}.doctor strong,.doctor small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doctor-count {margin-inline-start:auto;background:#8593b416;border-radius:12px;padding:2px 5px;flex:none}
+.avatar.doctor-photo {padding:0;object-fit:cover}
+.avatar {width:32px;height:32px;flex:none;display:grid;place-items:center;background:#e2e8ff;color:#474e9e;border-radius:50%;padding:7px;font-size:11px}
+.track {position:relative;height:48px;background:#edf1fa;border-inline-start:1px solid #d9e2f4}
+.track.alternate {background:#f7f8fc}.track.current {background:#e4e2fa}
+.now-label,.now-line {position:absolute}.now-label {top:2px;background:#383d60;color:white;border-radius:12px;padding:2px 5px;transform:translateX(-50%)}
+.now-line {inset-block:0;border-left:1px dashed #7466ce}
+.ticket {position:absolute;border-radius:18px;height:28px;min-width:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;color:#30354f;text-align:start;font-size:12px}
+.ticket.dimmed:not(:focus-visible) {opacity:.18}
+.ticket.batal {text-decoration:line-through}.ticket:hover,.ticket:focus-visible {outline:1px dashed currentColor}
+.visit-preview {position:fixed;inset:auto;margin:0;border:1px solid #edf0f7;border-radius:16px;padding:14px;width:min(272px,calc(100vw - 16px));background:white;color:#353959;box-shadow:0 16px 44px #28355426;font-size:12px;line-height:1.5}
+.preview-head,.preview-line,.preview-status {display:flex;align-items:center;gap:7px}
+.preview-head {font-size:11px;color:#697298;margin-bottom:10px}
+.preview-head span {flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-head button {width:24px;height:24px}
+.preview-avatar {display:grid;place-items:center;background:#dce6ff;color:#4558af;width:22px;height:22px;border-radius:50%;font-size:9px}
+.visit-preview h4 {font-size:14px;font-weight:700;margin:0}
+.preview-meta,.preview-status {color:#697298}
+.preview-line {margin-top:10px}.preview-line i {color:#8992b1}
+.preview-status {border-top:1px solid #edf0f7;margin-top:10px;padding-top:10px}
+.preview-status b,.preview-call {color:white;background:#373b60;border-radius:20px}
+.preview-status b {padding:3px 9px;font-size:11px}
+.visit-preview footer {margin-top:10px}
+.visit-preview footer button {height:32px;font-weight:600;padding:0 14px}
+.preview-call {flex:1}.preview-detail {border:1px solid #dfe4f2;border-radius:20px;margin-inline-start:auto}
 /* Modal Styles */
 .call-dialog {
   margin: auto;

@@ -53,9 +53,23 @@ class AntreanV2Controller extends Controller
 
     public function index(Request $request)
     {
+        if ($request->wantsJson() && $request->has('month')) {
+            $month = $request->validate(['month' => 'required|date_format:Y-m'])['month'];
+            $start = \Carbon\CarbonImmutable::parse($month.'-01', 'Asia/Jakarta');
+            $visits = Registrasi::with(['pasien:id,nama', 'dokter:id,nama'])
+                ->whereBetween('tanggal_kunjungan', [
+                    $start->startOfWeek(0)->toDateString(),
+                    $start->endOfMonth()->endOfWeek(6)->toDateString(),
+                ])
+                ->orderBy('jam_kunjungan')->orderBy('id')
+                ->get(['id', 'tanggal_kunjungan', 'pasien_id', 'dokter_id', 'status']);
+
+            return response()->json(['antreans' => $visits]);
+        }
+
         $date = $request->input('date', date('Y-m-d'));
         
-        $antreans = Registrasi::with(['pasien', 'dokter', 'poli:id,nama', 'scheduleAssignment.poli:id,nama'])
+        $antreans = Registrasi::with(['pasien', 'dokter', 'poli:id,nama,kode_antrean', 'scheduleAssignment.poli:id,nama,kode_antrean'])
             ->whereDate('tanggal_kunjungan', $date)
             ->orderBy('jam_kunjungan')
             ->get();

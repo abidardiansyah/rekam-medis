@@ -25,6 +25,18 @@ class RoutesSmokeTest extends TestCase
         $this->get('/dashboard')->assertRedirect('/');
     }
 
+    public function test_medical_records_page_renders_today_visits_and_detail_controls(): void
+    {
+        $this->withoutVite();
+        $this->actingAs(User::factory()->create())
+            ->get(route('rekam-medis.index'))
+            ->assertOk()
+            ->assertSee('Belum ada pasien terdaftar untuk hari ini.')
+            ->assertSee('id="contentArea"', false)
+            ->assertSee('id="addRecordForm"', false)
+            ->assertSee('id="modal"', false);
+    }
+
     public function test_jadwal_dokter_by_dokter_controller_returns_only_active_schedules(): void
     {
         $user = User::factory()->create();

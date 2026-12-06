@@ -13,14 +13,15 @@
 <script src="{{ asset('assets/js/widgets/overview-product-graph.js') }}"></script>
 @endpush
 
+@section('breadcrumb')
+<li><a href="{{ route('dashboard') }}">Home</a></li>
+  <li><span>Dashboard</span></li>
+  <li aria-current="page">Analytics</li>
+@endsection
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
-    <ul class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="javascript: void(0)">Dashboard</a></li>
-      <li class="breadcrumb-item" aria-current="page">Analytics</li>
-    </ul>
     <div class="page-header-title">
       <h2 class="mb-0">Dashboard Rekam Medis</h2>
     </div>

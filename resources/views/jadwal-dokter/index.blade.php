@@ -2,14 +2,15 @@
 
 @section('title', 'Jadwal Dokter')
 
+@section('breadcrumb')
+<li><a href="{{ route('dashboard') }}">Home</a></li>
+  <li><span>Master Data</span></li>
+  <li aria-current="page">Jadwal Dokter</li>
+@endsection
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
-    <ul class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="javascript: void(0)">Master Data</a></li>
-      <li class="breadcrumb-item" aria-current="page">Jadwal Dokter</li>
-    </ul>
     <div class="page-header-title">
       <h2 class="mb-0">Jadwal Dokter</h2>
     </div>

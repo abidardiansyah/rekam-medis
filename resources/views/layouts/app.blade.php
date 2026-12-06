@@ -15,6 +15,20 @@
   <link rel="stylesheet" href="{{ asset('assets/fonts/material.css') }}" />
   <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" id="main-style-link" />
   @include('components.searchable-select-assets')
+  <style>
+    .header-location { display:flex; align-items:center; gap:16px; min-width:0 }
+    .header-location .pc-mob-drp { display:flex; flex:none }
+    .header-location .pc-head-link { margin-inline:0 }
+    .header-trail { min-width:0; overflow-x:auto; scrollbar-width:thin; font-size:14px; line-height:20px }
+    .header-trail ol, .header-trail li { display:flex; align-items:center; gap:8px; padding:0; margin:0; list-style:none }
+    .header-trail ol { width:max-content; white-space:nowrap }
+    .header-trail li { color:#626f81 }
+    [data-pc-theme="dark"] .header-trail li { color:#adb9ca }
+    .header-trail li[aria-current="page"] { color:inherit; font-weight:600 }
+    .header-trail a:hover { text-decoration:underline }
+    .header-trail li + li::before { content:"\ea61"; font:12px/1 tabler-icons; color:#98a3b3 }
+    [dir="rtl"] .header-trail li + li::before { transform:rotate(180deg) }
+  </style>
   @stack('styles')
 </head>
 <body>

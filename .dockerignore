@@ -8,3 +8,9 @@ storage/*.key
 !.env.example
 .git
 .phpunit.result.cache
+database/*.sqlite*
+storage/logs/*
+storage/framework/views/*
+storage/framework/sessions/*
+bootstrap/cache/*.php
+graphify-out

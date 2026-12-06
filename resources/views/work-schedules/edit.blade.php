@@ -2,14 +2,15 @@
 
 @section('title', 'Edit Work Schedule')
 
+@section('breadcrumb')
+<li><a href="{{ route('dashboard') }}">Home</a></li>
+  <li><a href="{{ route('work-schedules.index') }}">Jadwal Kerja</a></li>
+  <li aria-current="page">Edit</li>
+@endsection
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
-    <ul class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="{{ route('work-schedules.index') }}">Jadwal Kerja</a></li>
-      <li class="breadcrumb-item" aria-current="page">Edit</li>
-    </ul>
     <div class="page-header-title">
       <h2 class="mb-0">Edit Work Schedule</h2>
     </div>

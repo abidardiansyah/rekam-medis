@@ -24,6 +24,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::view('/master-data/hari-libur', 'master-data.hari-libur')->name('master-libur.index');
     Route::view('/master-data', 'master-data.index')->name('master-data.index');
     Route::get('/master-data/jadwal', [WorkScheduleController::class, 'master'])->name('master-jadwal.index');
     Route::get('/master-data/pengaturan-obat', [PengaturanObatController::class, 'index'])->name('master-pengaturan-obat.index');
@@ -57,6 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::get('antrean-v2', [AntreanV2Controller::class, 'index'])->name('antrean-v2.index');
     Route::resource('obat', ApotekController::class)->parameters(['obat' => 'apotek']);
     Route::redirect('/apotek', '/obat');
+    Route::post('/rekam-medis/kunjungan/{registrasi}/periksa', [RekamMedisController::class, 'periksa'])->name('rekam-medis.periksa');
     Route::resource('rekam-medis', RekamMedisController::class);
     Route::resource('work-schedules', WorkScheduleController::class);
     Route::get('work-schedules/{workSchedule}/assign', [WorkScheduleController::class, 'assign'])->name('work-schedules.assign');

@@ -2,15 +2,16 @@
 
 @section('title', 'Poli & Ruangan')
 
+@section('breadcrumb')
+<li><a href="{{ route('dashboard') }}">Home</a></li>
+  <li><span>Settings</span></li>
+  <li><a href="{{ route('master-data.index') }}">Master Data</a></li>
+  <li aria-current="page">Poli & Ruangan</li>
+@endsection
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
-    <ul class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="javascript: void(0)">Settings</a></li>
-      <li class="breadcrumb-item"><a href="{{ route('master-data.index') }}">Master Data</a></li>
-      <li class="breadcrumb-item" aria-current="page">Poli & Ruangan</li>
-    </ul>
     <div class="page-header-title">
       <h2 class="mb-0">Poli & Ruangan</h2>
     </div>

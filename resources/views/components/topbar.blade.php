@@ -1,6 +1,7 @@
 <header class="pc-header">
   <div class="header-wrapper flex max-sm:px-[15px] px-[25px] grow">
-    <div class="me-auto pc-mob-drp">
+    <div class="header-location">
+    <div class="pc-mob-drp">
       <ul class="inline-flex *:min-h-header-height *:inline-flex *:items-center">
         <li class="pc-h-item pc-sidebar-collapse max-lg:hidden lg:inline-flex">
           <a href="#" class="pc-head-link ltr:!ml-0 rtl:!mr-0" id="sidebar-hide">
@@ -13,6 +14,10 @@
           </a>
         </li>
       </ul>
+    </div>
+    @hasSection('breadcrumb')
+      @include('components.header-breadcrumb')
+    @endif
     </div>
     <div class="ms-auto">
       <ul class="inline-flex *:min-h-header-height *:inline-flex *:items-center">

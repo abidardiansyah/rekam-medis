@@ -5,16 +5,41 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Pasien;
 use App\Models\RekamMedis;
+use App\Models\Registrasi;
 use App\Models\Dokter;
 use App\Http\Requests\StoreRekamMedisRequest;
 use App\Http\Requests\UpdateRekamMedisRequest;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class RekamMedisController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('rekam-medis.index');
+        $today = now('Asia/Jakarta');
+        $query = Registrasi::with(['pasien:id,nama,no_rm', 'poli:id,nama'])
+            ->whereDate('tanggal_kunjungan', $today->toDateString());
+
+        if ($request->filled('jam_kunjungan')) {
+            $time = '%'.$request->string('jam_kunjungan')->trim().'%';
+            $query->where(fn ($times) => $times->whereRaw('COALESCE(jam_mulai, jam_kunjungan) LIKE ?', [$time])
+                ->orWhere('jam_selesai', 'like', $time));
+        }
+        if ($request->filled('no_antrean')) {
+            $query->where('no_antrean', 'like', '%'.$request->string('no_antrean')->trim().'%');
+        }
+        foreach (['nama' => ['pasien', 'nama'], 'no_rm' => ['pasien', 'no_rm'], 'poli' => ['poli', 'nama']] as $key => [$relation, $column]) {
+            if ($request->filled($key)) {
+                $query->whereHas($relation, fn ($related) => $related->where($column, 'like', '%'.$request->string($key)->trim().'%'));
+            }
+        }
+
+        $visits = $query
+            ->orderBy('jam_kunjungan')
+            ->orderBy('id')
+            ->paginate(10)->withQueryString();
+
+        return view('rekam-medis.index', compact('today', 'visits'));
     }
 
     public function searchPasien(Request $request)
@@ -120,23 +145,46 @@ class RekamMedisController extends Controller
         ]);
     }
 
+    public function periksa(Registrasi $registrasi)
+    {
+        $today = now('Asia/Jakarta')->toDateString();
+        $visit = Registrasi::whereKey($registrasi->id)->whereDate('tanggal_kunjungan', $today);
+        (clone $visit)->whereIn('status', ['menunggu', 'dipanggil'])->update(['status' => 'diperiksa']);
+        abort_unless($visit->where('status', 'diperiksa')->exists(), 409, 'Kunjungan sudah selesai atau bukan kunjungan hari ini.');
+
+        return response()->json(['status' => 'diperiksa']);
+    }
+
     public function store(StoreRekamMedisRequest $request)
     {
         $data = $request->validated();
         
-        // Generate record number
-        $lastRecord = RekamMedis::latest('id')->first();
-        $nextNumber = $lastRecord ? intval(substr($lastRecord->record_number, 3)) + 1 : 1;
-        $data['record_number'] = 'RM-' . str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
-        
-        // Calculate BMI if height and weight provided
-        if (!empty($data['berat_badan']) && !empty($data['tinggi_badan'])) {
-            $tinggiMeter = $data['tinggi_badan'] / 100;
-            $data['bmi'] = round($data['berat_badan'] / ($tinggiMeter * $tinggiMeter), 1);
-        }
-        
-        $rekamMedis = RekamMedis::create($data);
-        
+        $rekamMedis = DB::transaction(function () use ($data) {
+            if (isset($data['registrasi_id'])) {
+                $updated = Registrasi::whereKey($data['registrasi_id'])
+                    ->where('pasien_id', $data['pasien_id'])
+                    ->whereDate('tanggal_kunjungan', $data['tanggal_kunjungan'])
+                    ->where('status', 'diperiksa')
+                    ->update(['status' => 'selesai']);
+                abort_unless($updated, 409, 'Periksa kembali pasien, tanggal kunjungan, dan status pemeriksaan.');
+                unset($data['registrasi_id']);
+            }
+
+            // Generate record number
+            $lastRecord = RekamMedis::latest('id')->first();
+            $nextNumber = $lastRecord ? intval(substr($lastRecord->record_number, 3)) + 1 : 1;
+            $data['record_number'] = 'RM-' . str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
+
+            // Calculate BMI if height and weight provided
+            if (!empty($data['berat_badan']) && !empty($data['tinggi_badan'])) {
+                $tinggiMeter = $data['tinggi_badan'] / 100;
+                $data['bmi'] = round($data['berat_badan'] / ($tinggiMeter * $tinggiMeter), 1);
+            }
+
+            return RekamMedis::create($data);
+
+        });
+
         return response()->json([
             'success' => true,
             'message' => 'Rekam medis berhasil ditambahkan',

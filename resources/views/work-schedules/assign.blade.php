@@ -2,14 +2,15 @@
 
 @section('title', 'Assign Staff to Schedule')
 
+@section('breadcrumb')
+<li><a href="{{ route('dashboard') }}">Home</a></li>
+  <li><a href="{{ route('work-schedules.index') }}">Jadwal Kerja</a></li>
+  <li aria-current="page">Assign Staff</li>
+@endsection
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
-    <ul class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="{{ route('work-schedules.index') }}">Jadwal Kerja</a></li>
-      <li class="breadcrumb-item" aria-current="page">Assign Staff</li>
-    </ul>
     <div class="page-header-title">
       <h2 class="mb-0">Assign Staff to {{ $workSchedule->name }}</h2>
     </div>

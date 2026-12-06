@@ -2,14 +2,15 @@
 
 @section('title', 'Antrean Pasien V2')
 
+@section('breadcrumb')
+<li><a href="{{ route('dashboard') }}">Home</a></li>
+  <li><span>Registrasi</span></li>
+  <li aria-current="page">Antrean V2</li>
+@endsection
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
-    <ul class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="javascript: void(0)">Registrasi</a></li>
-      <li class="breadcrumb-item" aria-current="page">Antrean V2</li>
-    </ul>
     <div class="page-header-title">
       <h2 class="mb-0">Antrean Pasien V2</h2>
     </div>

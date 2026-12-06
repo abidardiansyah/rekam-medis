@@ -1,0 +1,45 @@
+#todayVisits .compact-column { width: 1%; white-space: nowrap }
+#todayVisits input[name="jam_kunjungan"] { width: 7rem }
+#todayVisits input[name="no_antrean"] { width: 5rem }
+#contentArea.show-grid {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+}
+@media (min-width: 1024px) {
+    #contentArea.show-grid {
+        grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.75fr);
+    }
+}
+.patient-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 24px;
+}
+.patient-card .section-divider {
+    margin: 20px 0;
+    border-top: 1px solid #E5E7EB;
+    padding-top: 20px;
+}
+.patient-card .info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.records-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 24px;
+}
+.records-table td, .records-table th {
+    padding: 12px 14px;
+}
+.stats-box {
+    background: #EFF6FF;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}

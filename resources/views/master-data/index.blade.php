@@ -24,14 +24,15 @@
 </style>
 @endpush
 
+@section('breadcrumb')
+<li><a href="{{ route('dashboard') }}">Home</a></li>
+  <li><span>Settings</span></li>
+  <li aria-current="page">Master Data</li>
+@endsection
+
 @section('content')
 <div class="page-header">
   <div class="page-block">
-    <ul class="breadcrumb">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item"><a href="javascript: void(0)">Settings</a></li>
-      <li class="breadcrumb-item" aria-current="page">Master Data</li>
-    </ul>
     <div class="page-header-title">
       <h2 class="mb-0">Master Data</h2>
     </div>
@@ -119,7 +120,7 @@
       'badgeClass' => 'bg-primary-500/10 text-primary-500 border border-primary-500/20',
       'items' => [
         ['label' => 'Master Jadwal & Shift', 'desc' => 'Tambah, ubah & atur jam shift', 'icon' => 'ti ti-clock', 'url' => route('master-jadwal.index'), 'ready' => true],
-        ['label' => 'Hari Libur & Cuti', 'desc' => 'Kalender libur nasional & cuti', 'icon' => 'ti ti-calendar', 'url' => '#!', 'ready' => false],
+        ['label' => 'Hari Libur & Cuti', 'desc' => 'Kalender libur nasional & cuti', 'icon' => 'ti ti-calendar', 'url' => route('master-libur.index'), 'ready' => true],
       ],
     ],
   ];

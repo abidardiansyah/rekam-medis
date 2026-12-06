@@ -18,6 +18,7 @@ class StoreRekamMedisRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'registrasi_id' => 'nullable|integer|exists:registrasis,id',
             'pasien_id' => 'required|exists:pasiens,id',
             'dokter_id' => 'required|exists:dokters,id',
             'tanggal_kunjungan' => 'required|date',

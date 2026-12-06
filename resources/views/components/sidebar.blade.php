@@ -1,12 +1,6 @@
 <nav class="pc-sidebar">
   <div class="navbar-wrapper">
-    <div class="m-header flex items-center py-4 px-6 h-header-height">
-      <a href="{{ route('dashboard') }}" class="b-brand flex items-center gap-3">
-        <span style="font-size: 24px; font-weight: 700; color: #1e293b;">Dentalio</span>
-        <span class="badge bg-success-500/10 text-success-500 rounded-full theme-version">v1.0</span>
-      </a>
-    </div>
-    <div class="navbar-content h-[calc(100vh_-_74px)] py-2.5">
+    <div class="navbar-content h-screen py-2.5">
       <div class="card pc-user-card mx-[15px] mb-[15px] bg-theme-sidebaruserbg dark:bg-themedark-sidebaruserbg">
         <div class="card-body !p-5">
           <div class="flex items-center">

@@ -33,7 +33,8 @@ class DokterController extends Controller
         
         $dokters = $query->latest()->paginate(10)->withQueryString();
         $spesialisasis = Spesialisasi::where('status', 'aktif')->orderBy('nama')->get();
-        return view('dokter.index', compact('dokters', 'spesialisasis'));
+        $overviewStats = \App\Support\PageStatistics::byStatus(Dokter::query(), 'Total dokter', ['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']);
+        return view('dokter.index', compact('dokters', 'spesialisasis'))->with('overviewStats', $overviewStats);
     }
 
     /**

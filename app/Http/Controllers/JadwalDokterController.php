@@ -31,7 +31,8 @@ class JadwalDokterController extends Controller
 
         $jadwals = $query->latest()->paginate(10)->withQueryString();
 
-        return view('jadwal-dokter.index', compact('jadwals'));
+        $overviewStats = \App\Support\PageStatistics::byStatus(JadwalDokter::query(), 'Total jadwal', ['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']);
+        return view('jadwal-dokter.index', compact('jadwals'))->with('overviewStats', $overviewStats);
     }
 
     public function create()

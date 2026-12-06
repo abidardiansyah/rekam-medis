@@ -10,13 +10,9 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Poli & Ruangan</h2>
-    </div>
-  </div>
-</div>
+<x-page-overview title="Poli & Ruangan"
+    subtitle="Ringkasan poli dan ruang pelayanan."
+    :stats="$overviewStats" />
 
 <div class="grid grid-cols-12 gap-x-6">
   <div class="col-span-12">

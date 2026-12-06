@@ -43,7 +43,8 @@ class RegistrasiController extends Controller
         
         $registrasis = $query->latest()->paginate(10)->withQueryString();
         
-        return view('registrasi.index', compact('registrasis'));
+        $overviewStats = \App\Support\PageStatistics::byStatus(Registrasi::query(), 'Total kunjungan', ['menunggu' => 'Menunggu', 'diperiksa' => 'Sedang diperiksa', 'selesai' => 'Selesai']);
+        return view('registrasi.index', compact('registrasis'))->with('overviewStats', $overviewStats);
     }
 
     public function create()

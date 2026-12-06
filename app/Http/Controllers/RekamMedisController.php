@@ -39,7 +39,11 @@ class RekamMedisController extends Controller
             ->orderBy('id')
             ->paginate(10)->withQueryString();
 
-        return view('rekam-medis.index', compact('today', 'visits'));
+        $summary = Registrasi::whereDate('tanggal_kunjungan', $today)
+            ->selectRaw('count(*) as visits, count(distinct pasien_id) as patients, count(distinct dokter_id) as doctors, count(distinct poli_id) as clinics')
+            ->first();
+        $overviewStats = ['Kunjungan hari ini' => $summary->visits, 'Pasien' => $summary->patients, 'Dokter' => $summary->doctors, 'Poli' => $summary->clinics];
+        return view('rekam-medis.index', compact('today', 'visits'))->with('overviewStats', $overviewStats);
     }
 
     public function searchPasien(Request $request)

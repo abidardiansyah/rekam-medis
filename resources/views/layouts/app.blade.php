@@ -29,6 +29,16 @@
     .header-trail li + li::before { content:"\ea61"; font:12px/1 tabler-icons; color:#98a3b3 }
     [dir="rtl"] .header-trail li + li::before { transform:rotate(180deg) }
   </style>
+  <style>
+    .pc-container .pc-content:has(.page-overview) {padding-top:16px}
+    .page-overview.card {margin:0 0 16px;padding:16px 20px;border:1px solid #8893aa40;border-radius:14px;box-shadow:none}
+    .page-overview h2 {font-size:23px;font-weight:650;line-height:1.2;margin:0}
+    .page-overview p {font-size:13px;margin:4px 0 0}
+    .page-overview dl {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:16px 20px;border-top:1px solid #8893aa40;padding-top:12px;margin:12px 0 0}
+    .page-overview dt {font-size:12px;font-weight:500}
+    .page-overview dd {margin:2px 0 0;font-size:clamp(20px,2vw,24px);font-weight:600;line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+    @media(max-width:850px){.page-overview dl{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.page-overview.card{padding:16px}}
+  </style>
   @stack('styles')
 </head>
 <body>

@@ -23,7 +23,8 @@ class PoliController extends Controller
 
         $polis = $query->orderBy('nama')->paginate(10)->withQueryString();
 
-        return view('master-data.poli', compact('polis'));
+        $overviewStats = \App\Support\PageStatistics::byStatus(Poli::query(), 'Total poli', ['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']);
+        return view('master-data.poli', compact('polis'))->with('overviewStats', $overviewStats);
     }
 
     public function store(Request $request)

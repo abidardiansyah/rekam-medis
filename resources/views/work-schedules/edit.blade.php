@@ -9,13 +9,9 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Edit Work Schedule</h2>
-    </div>
-  </div>
-</div>
+<x-page-overview title="Edit Work Schedule"
+    subtitle="Perbarui pengaturan shift kerja."
+    :stats="['Kode shift' => $workSchedule->code, 'Jam mulai' => substr($workSchedule->start_time,0,5), 'Jam selesai' => substr($workSchedule->end_time,0,5)]" />
 
 <div class="row">
   <div class="col-lg-8">

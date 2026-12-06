@@ -119,13 +119,9 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Pengaturan Obat</h2>
-    </div>
-  </div>
-</div>
+<x-page-overview title="Pengaturan Obat"
+    subtitle="Referensi yang digunakan di katalog obat."
+    :stats="collect($sections)->mapWithKeys(fn ($section) => [$section['title'] => $section['items']->total()])->all()" />
 
 @if(session('success'))
 <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">

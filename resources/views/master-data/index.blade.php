@@ -31,13 +31,7 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Master Data</h2>
-    </div>
-  </div>
-</div>
+
 
 @php
   $masterGroups = [
@@ -128,6 +122,10 @@
   $totalModules = collect($masterGroups)->sum(fn ($g) => count($g['items']));
   $readyModules = collect($masterGroups)->sum(fn ($g) => collect($g['items'])->where('ready', true)->count());
 @endphp
+
+<x-page-overview title="Master Data"
+    subtitle="Ringkasan modul pengelolaan data klinik."
+    :stats="['Kategori' => count($masterGroups), 'Total modul' => $totalModules, 'Modul aktif' => $readyModules]" />
 
 <div class="grid grid-cols-12 gap-6">
   <div class="col-span-12">

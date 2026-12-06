@@ -31,7 +31,8 @@ class PasienController extends Controller
         }
         
         $pasiens = $query->latest()->paginate(10)->withQueryString();
-        return view('pasien.index', compact('pasiens'));
+        $overviewStats = \App\Support\PageStatistics::byStatus(Pasien::query(), 'Total pasien', ['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']);
+        return view('pasien.index', compact('pasiens'))->with('overviewStats', $overviewStats);
     }
 
     /**

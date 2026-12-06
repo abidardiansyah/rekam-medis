@@ -41,7 +41,8 @@
 </style>
 @endpush
 <a href="{{ route('master-data.index') }}" class="text-primary-500">← Master Data</a>
-<h1 class="text-2xl font-semibold my-3">Hari Libur &amp; Cuti</h1>
+<x-page-overview title="Hari Libur &amp; Cuti" subtitle="Ringkasan kalender nasional untuk bulan yang dipilih."
+    :stats="['Periode' => $start->translatedFormat('F Y'), 'Libur nasional' => count(array_filter($entries, fn ($name) => !str_starts_with($name, 'Cuti bersama'))), 'Cuti bersama' => count(array_filter($entries, fn ($name) => str_starts_with($name, 'Cuti bersama')))]" />
 <div class="holiday-layout">
     <section class="card holiday-panel">
         <nav class="holiday-nav" aria-label="Pilih bulan">

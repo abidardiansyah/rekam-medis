@@ -22,13 +22,9 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Registrasi Baru</h2>
-    </div>
-  </div>
-</div>
+<x-page-overview title="Registrasi Baru"
+    subtitle="Pilih pasien dan poli untuk mendaftarkan kunjungan."
+    :stats="['Pasien aktif' => $pasiens->count(), 'Poli tersedia' => $polis->count()]" />
 
 <div class="grid grid-cols-12 gap-x-6">
   <div class="col-span-12">

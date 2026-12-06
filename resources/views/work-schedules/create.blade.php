@@ -9,13 +9,9 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Create Work Schedule</h2>
-    </div>
-  </div>
-</div>
+<x-page-overview title="Tambah Jadwal Kerja"
+    subtitle="Tambahkan shift ke jadwal kerja klinik."
+    :stats="$overviewStats" />
 
 <div class="row">
   <div class="col-lg-8">

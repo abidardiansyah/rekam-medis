@@ -23,7 +23,8 @@ class SpesialisasiController extends Controller
 
         $spesialisasis = $query->orderBy('nama')->paginate(10)->withQueryString();
 
-        return view('master-data.spesialisasi', compact('spesialisasis'));
+        $overviewStats = \App\Support\PageStatistics::byStatus(Spesialisasi::query(), 'Total spesialisasi', ['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']);
+        return view('master-data.spesialisasi', compact('spesialisasis'))->with('overviewStats', $overviewStats);
     }
 
     public function store(Request $request)

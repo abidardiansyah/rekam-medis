@@ -9,13 +9,9 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Antrean Pasien</h2>
-    </div>
-  </div>
-</div>
+<x-page-overview title="Antrean Pasien"
+    subtitle="Ringkasan pasien dalam antrean hari ini."
+    :stats="['Menunggu' => $antreans->where('status','menunggu')->count(), 'Dipanggil' => $antreans->where('status','dipanggil')->count(), 'Dokter bertugas' => $dokters->count()]" />
 
 <div id="antrean-scheduler"></div>
 

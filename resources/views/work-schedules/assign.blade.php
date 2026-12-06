@@ -9,13 +9,9 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Assign Staff to {{ $workSchedule->name }}</h2>
-    </div>
-  </div>
-</div>
+<x-page-overview title="Penugasan Staf"
+    subtitle="Atur tenaga medis dan poli untuk shift ini."
+    :stats="['Shift' => $workSchedule->name, 'Dokter tersedia' => $dokters->count(), 'Perawat tersedia' => $perawats->count(), 'Poli tersedia' => $polis->count()]" />
 
 <div class="row">
   <div class="col-12" style="padding-left: 0; padding-right: 0;">

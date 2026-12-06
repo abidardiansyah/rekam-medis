@@ -8,13 +8,9 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Jadwal Kerja</h2>
-    </div>
-  </div>
-</div>
+<x-page-overview title="Jadwal Kerja"
+    subtitle="Ringkasan shift dan penugasan tenaga klinik."
+    :stats="['Total shift' => $schedules->count(), 'Shift aktif' => $schedules->where('status','active')->count(), 'Penugasan' => $schedules->sum(fn ($schedule) => $schedule->assignments->count())]" />
 
 <div class="grid grid-cols-12 gap-x-6">
   <div class="col-span-12">

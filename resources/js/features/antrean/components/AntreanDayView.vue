@@ -167,7 +167,7 @@ const props = defineProps({
 const failedPhotos = ref(new Set())
 const doctorPhotoUrl = photo => /^(https?:\/\/|\/)/i.test(photo) ? photo : '/storage/' + photo
 
-const emit = defineEmits(['dateChanged'])
+const emit = defineEmits(['dateChanged','overview'])
 
 const currentDate = ref(props.selectedDate || new Date())
 const selectedEvent = ref(null)
@@ -194,7 +194,11 @@ const formatDateForAPI = (date) => {
   return `${year}-${month}-${day}`
 }
 
+const loadError = ref(false)
+let requestVersion = 0
 const fetchDataForDate = async (date) => {
+  const version = ++requestVersion
+  loadError.value = false
   loading.value = true
   try {
     const formattedDate = formatDateForAPI(date)
@@ -203,18 +207,21 @@ const fetchDataForDate = async (date) => {
       headers: { 'Accept': 'application/json' }
     })
     
+    if (version !== requestVersion) return
     antreans.value = response.data.antreans
     shifts.value = response.data.shifts
     doktersByShift.value = response.data.doktersByShift
   } catch (error) {
+    if (version !== requestVersion) return
+    loadError.value = true
     console.error('Error fetching data:', error)
   } finally {
-    loading.value = false
+    if (version === requestVersion) loading.value = false
   }
 }
 
 watch(() => props.selectedDate, (newDate, oldDate) => {
-  if (newDate && newDate !== oldDate) {
+  if (newDate && formatDateForAPI(newDate) !== formatDateForAPI(currentDate.value)) {
     currentDate.value = newDate
     fetchDataForDate(newDate)
   }
@@ -251,6 +258,22 @@ const clockFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
 })
 const clockLabel = computed(() => clockFormat.format(clock.value))
+const currentMinute = computed(() => clockLabel.value.slice(0,5))
+const activeShift = computed(() => shifts.value.find(shift => {
+  const start = shift.start_time.slice(0,5), end = shift.end_time.slice(0,5)
+  const time = currentMinute.value
+  return start < end ? start <= time && time < end : time >= start || time < end
+}))
+const overview = computed(() => ({
+  loading: loading.value,
+  error: loadError.value,
+  total: antreans.value.length,
+  completed: counts.value.selesai || 0,
+  doctors: new Set(Object.values(doktersByShift.value).flat().map(doctor => doctor.id)).size,
+  shift: activeShift.value
+}))
+watch(overview, value => emit('overview', value), { immediate:true })
+
 const clockPosition = computed(() => (clock.value.getUTCMinutes() * 60 + clock.value.getUTCSeconds()) / 36)
 let clockTimer
 function syncClock() {
@@ -434,7 +457,7 @@ const goToNextDay = () => {
 }
 
 const goToToday = () => {
-  const newDate = new Date()
+  const newDate = new Date(todayWib() + 'T12:00:00')
   currentDate.value = newDate
   fetchDataForDate(newDate)
   emit('dateChanged', newDate)

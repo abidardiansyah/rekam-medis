@@ -31,7 +31,8 @@ class PerawatController extends Controller
         }
         
         $perawats = $query->latest()->paginate(10)->withQueryString();
-        return view('perawat.index', compact('perawats'));
+        $overviewStats = \App\Support\PageStatistics::byStatus(Perawat::query(), 'Total perawat', ['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']);
+        return view('perawat.index', compact('perawats'))->with('overviewStats', $overviewStats);
     }
 
     /**

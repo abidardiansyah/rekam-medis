@@ -8,14 +8,11 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-    <div class="page-block">
-        <div class="page-header-title">
-            <h2 class="mb-0">Rekam Medis</h2>
-        </div>
-        <button id="backToVisits" type="button" hidden class="text-primary-500">← Kembali ke pasien hari ini</button>
-    </div>
-</div>
+<x-page-overview title="Rekam Medis"
+    subtitle="Ringkasan kunjungan pasien dan pelayanan hari ini."
+    :stats="$overviewStats">
+    <button id="backToVisits" type="button" hidden class="text-primary-500">← Kembali ke pasien hari ini</button>
+</x-page-overview>
 
 @include('rekam-medis.partials.patient-detail')
 @include('rekam-medis.partials.today-visits')

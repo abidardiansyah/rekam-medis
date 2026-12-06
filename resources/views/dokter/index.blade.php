@@ -9,13 +9,9 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-  <div class="page-block">
-    <div class="page-header-title">
-      <h2 class="mb-0">Data Dokter</h2>
-    </div>
-  </div>
-</div>
+<x-page-overview title="Data Dokter"
+    subtitle="Ringkasan dokter dan status praktik di klinik."
+    :stats="$overviewStats" />
 
 <div class="grid grid-cols-12 gap-x-6">
   <div class="col-span-12">

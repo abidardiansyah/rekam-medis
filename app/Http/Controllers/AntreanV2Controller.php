@@ -67,7 +67,7 @@ class AntreanV2Controller extends Controller
             return response()->json(['antreans' => $visits]);
         }
 
-        $date = $request->input('date', date('Y-m-d'));
+        $date = $request->input('date', now('Asia/Jakarta')->toDateString());
         
         $antreans = Registrasi::with(['pasien', 'dokter', 'poli:id,nama,kode_antrean', 'scheduleAssignment.poli:id,nama,kode_antrean'])
             ->whereDate('tanggal_kunjungan', $date)

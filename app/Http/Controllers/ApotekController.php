@@ -35,7 +35,8 @@ class ApotekController extends Controller
         $satuans = $references->get('satuan', collect());
         $golongans = $references->get('golongan', collect());
 
-        return view('apotek.index', compact('apoteks', 'kategoris', 'satuans', 'golongans'));
+        $overviewStats = \App\Support\PageStatistics::byStatus(Apotek::query(), 'Total obat', ['tersedia' => 'Tersedia', 'habis' => 'Habis', 'kadaluarsa' => 'Kedaluwarsa']);
+        return view('apotek.index', compact('apoteks', 'kategoris', 'satuans', 'golongans'))->with('overviewStats', $overviewStats);
     }
 
     public function store(Request $request)

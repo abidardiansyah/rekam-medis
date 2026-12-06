@@ -1,5 +1,6 @@
 <template>
-  <div class="space-y-6">
+  <div class="queue-page">
+    <QueueOverview :summary="summary" :selected-date="selectedDate" :month-view="currentView === 'month'" />
     <div class="card scheduler"><div class="card-body">
         <header class="tools">
           <button v-for="tab in ['day','month']" :key="tab" :aria-pressed="currentView === tab" @click="currentView = tab">{{ tab === 'day' ? 'Timeline harian' : 'Bulanan' }}</button>
@@ -8,7 +9,7 @@
           <a href="/registrasi/create">＋ Daftarkan pasien</a>
         </header>
         <!-- Day View -->
-        <AntreanDayView v-if="currentView === 'day'" :search="search" :selectedDate="selectedDate" :initialAntreans="antreans" :initialShifts="shifts" :initialDoktersByShift="doktersByShift" @dateChanged="fetchDataForDate" />
+        <AntreanDayView @overview="summary = $event" v-show="currentView === 'day'" :search="search" :selectedDate="selectedDate" :initialAntreans="antreans" :initialShifts="shifts" :initialDoktersByShift="doktersByShift" @dateChanged="fetchDataForDate" />
 
         <!-- Month View -->
         <AntreanMonthView :search="search" v-if="currentView === 'month'" :selectedDate="selectedDate" @switchToDay="switchToDay" @dateSelected="handleDateSelected" />
@@ -18,6 +19,7 @@
 </template>
 
 <script setup>
+import QueueOverview from './QueueOverview.vue'
 import { ref } from 'vue'
 import AntreanDayView from './AntreanDayView.vue'
 import AntreanMonthView from './AntreanMonthView.vue'
@@ -30,7 +32,8 @@ const props = defineProps({
 
 const search = ref('')
 const currentView = ref('day')
-const selectedDate = ref(new Date())
+const selectedDate = ref(new Date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date()) + 'T12:00:00'))
+const summary = ref(null)
 
 const handleDateSelected = (date) => {
   selectedDate.value = date
@@ -46,7 +49,9 @@ const fetchDataForDate = (date) => {
 </script>
 
 <style scoped>
-.scheduler {border-radius:20px;box-shadow:0 12px 36px #3339580c}
+.queue-page {display:grid;gap:16px;min-width:0}
+:global(.pc-container .pc-content:has(#antrean-scheduler-v2)) {padding-top:16px}
+.scheduler {min-width:0;border-radius:20px;box-shadow:0 12px 36px #3339580c}
 .tools {display:flex;align-items:center;flex-wrap:wrap;gap:14px;border-bottom:1px solid #8993ab33;margin-bottom:12px}
 .tools button {padding:12px 0;font-size:12px;font-weight:700;text-transform:uppercase;color:#828ca5;border-bottom:2px solid transparent}
 .tools button[aria-pressed=true] {color:inherit;border-color:currentColor}

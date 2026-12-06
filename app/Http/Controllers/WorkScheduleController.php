@@ -25,7 +25,8 @@ class WorkScheduleController extends Controller
 
     public function create()
     {
-        return view('work-schedules.create');
+        $overviewStats = \App\Support\PageStatistics::byStatus(WorkSchedule::query(), 'Total shift', ['active' => 'Aktif', 'inactive' => 'Nonaktif']);
+        return view('work-schedules.create')->with('overviewStats', $overviewStats);
     }
 
     public function store(Request $request)

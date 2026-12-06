@@ -1,10 +1,8 @@
-Sampel huruf A, B, C, D pada antrean-id.wav dan contoh-abcd.mp3
+Sampel huruf A dan C pada antrean-id.wav dan contoh-abcd.mp3
 direkam oleh Pitchrigi melalui Lingua Libre. Sampel dipotong dari
 suku kata pada rekaman berikut, disesuaikan tempo dan volumenya,
 dan digunakan di bawah lisensi CC BY-SA 4.0, termasuk adaptasinya.
 https://creativecommons.org/licenses/by-sa/4.0/
 
 A — https://commons.wikimedia.org/wiki/File:LL-Q9240_(ind)-Pitchrigi-apa.wav
-B — https://commons.wikimedia.org/wiki/File:LL-Q9240_(ind)-Pitchrigi-berbeda.wav
 C — https://commons.wikimedia.org/wiki/File:LL-Q9240_(ind)-Pitchrigi-cewek.wav
-D — https://commons.wikimedia.org/wiki/File:LL-Q9240_(ind)-Pitchrigi-apatride.wav

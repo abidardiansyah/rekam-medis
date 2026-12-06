@@ -48,7 +48,9 @@ h1 { font-size: 1.6rem; margin: 0; letter-spacing: -.025em }
 .queue-card dt b { display: grid; place-items: center; min-width: 3.55rem; min-height: 3.55rem; padding-inline: .3em; border-radius: 1.1rem; background: #254be3; color: white; font-size: 1.8rem; font-weight: 800 }
 .queue-card:nth-child(3n+2) dt b { background: #19bea9; color: #073d38 }
 .queue-card:nth-child(3n) dt b { background: #152140 }
-.queue-card dd { margin: 0; padding: .3em 0; font-size: clamp(1.4rem,2vw,3rem); font-weight: 750; font-variant-numeric: tabular-nums }
+.queue-card dd { margin: 0; font-variant-numeric: tabular-nums }
+.queue-card dd:not(.empty) { margin-top: .625rem; padding: .4rem .15rem; background: white; border: 1px solid #d6e2fa; border-radius: 1rem; font-size: clamp(1.25rem,1.8vw,2.7rem); font-weight: 800 }
+.queue-card dt + dd:not(.empty) { color: #254be3; background: #e8efff; border-color: #b8ceff }
 .queue-card dd.empty { margin: auto 0; font-size: 1rem; font-weight: 500; color: #596b8c }
 .summary { padding: 1rem 1.2rem 1rem 1.6rem; border-radius: 1.5rem; background: white }
 .stats { flex-wrap: wrap }
@@ -62,7 +64,7 @@ h1 { font-size: 1.6rem; margin: 0; letter-spacing: -.025em }
 @media(min-width: 761px) { main { height: 100dvh; grid-template-rows: auto minmax(0,1fr) auto } }
 @media(max-height: 800px) and (min-width: 761px) {
     .next:has(.queue-card:nth-child(4)) .queue-card { padding: .65rem }
-    .next:has(.queue-card:nth-child(4)) dd { font-size: 1.3rem; padding: .12em 0 }
+    .next:has(.queue-card:nth-child(4)) dd:not(.empty) { margin-top: .3rem; font-size: 1.3rem; padding: .12em 0 }
 }
 @media(max-width: 760px) {
     header, .summary, .controls { flex-wrap: wrap }
@@ -214,7 +216,7 @@ sound.onclick = async () => {
         await audioContext.resume();
         if (!recording) {
             const base = @json(asset('assets/audio'));
-            const responses = await Promise.all(['json', 'wav'].map(ext => fetch(base + '/antrean-id.' + ext + '?v=9')));
+            const responses = await Promise.all(['json', 'wav'].map(ext => fetch(base + '/antrean-id.' + ext + '?v=10')));
             if (responses.some(response => !response.ok)) throw new Error('Audio tidak tersedia');
             clips = await responses[0].json();
             recording = await audioContext.decodeAudioData(await responses[1].arrayBuffer());
@@ -262,10 +264,30 @@ async function refresh() {
         }
         lastCall = data.calledAt;
         select('.call-status').textContent = data.number ? 'Sedang dipanggil' : 'Menunggu panggilan';
-        select('.number').textContent = data.number ?? '—';
+        const currentNumber = select('.number');
+        const nextNumber = data.number ?? '—';
+        const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (currentNumber.textContent !== nextNumber) {
+            currentNumber.textContent = nextNumber;
+            if (motion && data.number) {
+                currentNumber.animate([
+                    { opacity: 0, transform: 'translateY(.06em) scale(.96)' },
+                    { opacity: 1, transform: 'none' },
+                ], { duration: 440, easing: 'ease-out' });
+            }
+        }
         select('.service').textContent = data.number ? (data.poli ?? '') : 'Belum ada panggilan';
         select('.room').textContent = data.room ?? '';
         select('.room').hidden = !data.room;
+        if (motion) {
+            const waiting = new Set(Object.values(data.nextByCode).flat());
+            const leaving = [...document.querySelectorAll('.queue-card dd:not(.empty)')]
+                .filter(row => !waiting.has(row.textContent));
+            await Promise.allSettled(leaving.map(row => row.animate([
+                { opacity: 1, transform: 'none' },
+                { opacity: 0, transform: 'translateY(-.25rem)' },
+            ], { duration: 320, easing: 'ease-in', fill: 'forwards' }).finished));
+        }
         select('.queue-cards').replaceChildren(...Object.entries(data.nextByCode).map(([code, tickets]) => {
             const card = document.createElement('div');
             card.className = 'queue-card';

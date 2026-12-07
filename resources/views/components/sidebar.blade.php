@@ -12,7 +12,10 @@
             ['Manajemen Antrean', 'antrean-v2.index', 'antrean-v2.index'],
             ['Display Antrean', 'display-antrean', 'display-antrean'],
         ]],
-        ['Farmasi', 'pill', [['Obat', 'obat.index', 'obat.*']]],
+        ['Farmasi', 'pill', [
+            ['Apotek', 'apotek.index', 'apotek.index'],
+            ['Riwayat Transaksi', 'apotek.history', 'apotek.history'],
+        ]],
         ['Rekam Medis', 'folder', 'rekam-medis.index', 'rekam-medis.*'],
     ];
 @endphp
@@ -39,7 +42,7 @@
                             </div>
                         </details>
                     @else
-                        <a class="side-link" title="{{ $item[0] }}" aria-label="{{ $item[0] }}" href="{{ route($item[2]) }}" @if(request()->routeIs($item[3])) aria-current="page" @endif><i class="ti ti-{{ $item[1] }}"></i><span>{{ $item[0] }}</span></a>
+                        <a class="side-link" title="{{ $item[0] }}" aria-label="{{ $item[0] }}" href="{{ route($item[2]) }}" @if((request()->routeIs($item[3]) || ($item[2] === 'master-data.index' && request()->routeIs('obat.*')))) aria-current="page" @endif><i class="ti ti-{{ $item[1] }}"></i><span>{{ $item[0] }}</span></a>
                     @endif
                 @endforeach
             </section>

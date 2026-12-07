@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Display Antrean · Dentalio</title>
+<title>Display Antrean · Rekam medis</title>
 <link rel="stylesheet" href="{{ asset('assets/fonts/inter/inter.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/fonts/fontawesome.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/fonts/tabler-icons.min.css') }}">
@@ -91,7 +91,7 @@ h1 { font-size: 1.6rem; margin: 0; letter-spacing: -.025em }
 <body>
 <main>
     <header>
-        <div class="brand"><span class="brand-icon"><i class="fas fa-tooth" aria-hidden="true"></i></span><div><strong>Dentalio</strong><small>Sistem Informasi Antrean Pasien</small></div></div>
+        <div class="brand"><span class="brand-icon"><i class="fas fa-tooth" aria-hidden="true"></i></span><div><strong>Rekam medis</strong><small>Sistem Informasi Antrean Pasien</small></div></div>
         <div class="controls">
             <time><strong><span id="clock"></span> <b>WIB</b></strong><small id="date"></small></time>
             @unless($preview ?? false)

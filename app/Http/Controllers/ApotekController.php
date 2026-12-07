@@ -43,6 +43,8 @@ class ApotekController extends Controller
     {
         $validated = $request->validate([
             'kode_obat' => 'required|string|unique:apoteks,kode_obat',
+            'harga_jual' => 'sometimes|required|integer|min:0|max:100000000',
+            'tambah_stok' => 'sometimes|required|integer|min:0|max:1000000',
             'nama_obat' => 'required|string',
             'kategori' => 'required|string',
             'satuan' => 'required|string',
@@ -52,6 +54,8 @@ class ApotekController extends Controller
             'status' => 'required|in:tersedia,habis,kadaluarsa',
         ]);
 
+        $validated['stok_jual'] = $validated['tambah_stok'] ?? 0;
+        unset($validated['tambah_stok']);
         Apotek::create($validated);
 
         return redirect()->route('obat.index')->with('success', 'Data obat berhasil ditambahkan');
@@ -61,6 +65,8 @@ class ApotekController extends Controller
     {
         $validated = $request->validate([
             'kode_obat' => 'required|string|unique:apoteks,kode_obat,' . $apotek->id,
+            'harga_jual' => 'sometimes|required|integer|min:0|max:100000000',
+            'tambah_stok' => 'sometimes|required|integer|min:0|max:1000000',
             'nama_obat' => 'required|string',
             'kategori' => 'required|string',
             'satuan' => 'required|string',
@@ -70,7 +76,12 @@ class ApotekController extends Controller
             'status' => 'required|in:tersedia,habis,kadaluarsa',
         ]);
 
-        $apotek->update($validated);
+        $addition = $validated['tambah_stok'] ?? 0;
+        unset($validated['tambah_stok']);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($apotek, $validated, $addition) {
+            $apotek->update($validated);
+            if ($addition) $apotek->increment('stok_jual', $addition);
+        });
 
         return redirect()->route('obat.index')->with('success', 'Data obat berhasil diupdate');
     }

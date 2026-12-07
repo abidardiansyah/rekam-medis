@@ -49,7 +49,6 @@
     </div>
   </div>
   
-  <div class="clinic-frame">
   @include('components.sidebar')
   @include('components.topbar')
   
@@ -59,7 +58,6 @@
     </div>
   </div>
   
-  </div>
   <footer class="pc-footer">
     <div class="footer-wrapper container-fluid mx-10">
       <div class="grid grid-cols-12 gap-1.5">

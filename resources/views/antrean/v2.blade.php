@@ -3,9 +3,8 @@
 @section('title', 'Manajemen Antrean')
 
 @section('breadcrumb')
-<li><a href="{{ route('dashboard') }}">Home</a></li>
   <li><span>Layanan</span></li>
-  <li aria-current="page">Manajemen Antrean</li>
+  <li aria-current="page">Antrean</li>
 @endsection
 
 @section('content')

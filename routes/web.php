@@ -57,7 +57,9 @@ Route::middleware('auth')->group(function () {
     Route::post('antrean-v2/{registrasi}/selesai', [AntreanV2Controller::class, 'selesai']);
     Route::get('antrean-v2', [AntreanV2Controller::class, 'index'])->name('antrean-v2.index');
     Route::resource('obat', ApotekController::class)->parameters(['obat' => 'apotek']);
-    Route::redirect('/apotek', '/obat');
+    Route::get('/apotek', [\App\Http\Controllers\KasirApotekController::class, 'index'])->name('apotek.index');
+    Route::post('/apotek', [\App\Http\Controllers\KasirApotekController::class, 'store'])->name('apotek.store');
+    Route::get('/apotek/riwayat', [\App\Http\Controllers\KasirApotekController::class, 'history'])->name('apotek.history');
     Route::post('/rekam-medis/kunjungan/{registrasi}/periksa', [RekamMedisController::class, 'periksa'])->name('rekam-medis.periksa');
     Route::resource('rekam-medis', RekamMedisController::class);
     Route::resource('work-schedules', WorkScheduleController::class);

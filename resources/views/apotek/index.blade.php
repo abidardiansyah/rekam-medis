@@ -4,8 +4,8 @@
 
 @section('breadcrumb')
 <li><a href="{{ route('dashboard') }}">Home</a></li>
-  <li><span>Farmasi</span></li>
-  <li aria-current="page">Obat</li>
+  <li><a href="{{ route('master-data.index') }}">Master Data</a></li>
+  <li aria-current="page">Data Obat</li>
 @endsection
 
 @section('content')
@@ -156,6 +156,8 @@
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Nama Obat <span class="text-danger">*</span></label>
                 <input type="text" name="nama_obat" class="form-control" style="border: none; border-bottom: 1px solid #E5E7EB; border-radius: 0; padding: 8px 0; height: 40px; font-size: 14px;" required>
               </div>
+              <div><label class="form-label">Harga jual (Rp)<input type="number" name="harga_jual" class="form-control" min="0" max="100000000" required value="0"></label></div>
+              <div><label class="form-label">Tambah stok<input type="number" name="tambah_stok" class="form-control" min="0" max="1000000" value="0" required></label></div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Kategori <span class="text-danger">*</span></label>
                 <select name="kategori" class="form-select choices-select" data-search-placeholder="Cari kategori..." required>
@@ -296,6 +298,8 @@
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Nama Obat <span class="text-danger">*</span></label>
                 <input type="text" name="nama_obat" class="form-control" value="{{ $apotek->nama_obat }}" style="border: none; border-bottom: 1px solid #E5E7EB; border-radius: 0; padding: 8px 0; height: 40px; font-size: 14px;" required>
               </div>
+              <div><label class="form-label">Harga jual (Rp)<input type="number" name="harga_jual" class="form-control" min="0" max="100000000" required value="{{ $apotek->harga_jual }}"></label></div>
+              <div><label class="form-label">Tambah stok (tersedia {{ $apotek->stok_jual }})<input type="number" name="tambah_stok" class="form-control" min="0" max="1000000" value="0" required></label></div>
               <div style="margin-bottom: 14px;">
                 <label class="form-label" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Kategori <span class="text-danger">*</span></label>
                 <select name="kategori" class="form-select choices-select" data-search-placeholder="Cari kategori..." required>

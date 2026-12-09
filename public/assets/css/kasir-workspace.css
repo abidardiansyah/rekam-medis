@@ -1,0 +1,66 @@
+.kw {display:grid;gap:16px;min-width:0;color:var(--shell-text);font-size:13px}
+.kw * {box-sizing:border-box}
+.kw h1,.kw h2,.kw h3,.kw p {margin:0}
+.kw h1 {font-size:clamp(21px,2vw,28px);font-weight:700;line-height:1.2}
+.kw h2,.kw h3 {font-size:16px;font-weight:650;color:var(--shell-text)}
+.kw p,.kw small,.kw time {color:var(--shell-secondary)}
+.kw-person,.kw-title,.kw-line,.kw-tabs,.kw-pager {display:flex;align-items:center;gap:12px}
+.kw-icon {display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--shell-icon-bg);color:var(--shell-accent);font-size:23px}
+.kw-blue {--tone:#4481ce}.kw-green {--tone:#11996b}.kw-amber {--tone:#c18a22}.kw-indigo {--tone:#6557c0}
+.kw-badge {background:color-mix(in srgb,var(--tone) 8%,var(--shell-panel));border:1px solid color-mix(in srgb,var(--tone) 23%,var(--shell-panel))}
+.kw-split {display:grid;grid-template-columns:minmax(240px,28fr) minmax(0,72fr);gap:16px;align-items:stretch}
+.kw-panel,.kw-dialog {border:1px solid var(--shell-border);background:var(--shell-panel);color:var(--shell-text);border-radius:12px;padding:16px;min-width:0}
+.kw-queue,.kw-detail,.kw-side,.kw-invoice {display:flex;flex-direction:column;gap:14px;min-width:0}
+.kw-title,.kw-line {justify-content:space-between;flex-wrap:wrap}
+.kw-title {border-bottom:1px solid var(--shell-border);padding-bottom:10px}
+.kw-title i,.kw h2 i {color:var(--shell-accent)}
+.kw-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kw-filters input[type=search] {grid-column:1/-1}
+.kw input,.kw select,.kw-btn,.kw-primary {border:1px solid var(--shell-border);border-radius:8px;background:var(--shell-panel);color:var(--shell-text);padding:7px 9px;font:inherit;min-width:0}
+.kw input,.kw select {width:100%}
+.kw-btn,.kw-primary {display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:550;cursor:pointer}
+.kw-primary {background:#393b70;color:white;border-color:transparent}
+.kw-btn:hover,.kw-patients a:hover,.kw-tabs button:hover {background:var(--shell-hover)}
+.kw button:disabled {opacity:.5;cursor:default}
+.kw :focus-visible {outline:2px solid var(--shell-accent);outline-offset:2px}
+.kw-patients {overflow:auto;max-height:clamp(260px,48dvh,640px)}
+.kw-patients a {display:flex;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid var(--shell-border);color:inherit}
+.kw-patients a[aria-current=true] {background:var(--shell-active);border-radius:8px}
+.kw-patients b {font-size:12px;color:var(--shell-primary);background:var(--shell-hover);border-radius:6px;padding:5px}
+.kw-meta {margin-inline-start:auto;text-align:right;font-size:11px}
+.kw-page-message:empty {display:none}
+.kw-pager {margin-top:auto;justify-content:center;color:var(--shell-secondary)}
+.kw-person {flex-wrap:wrap;padding-top:12px}
+.kw-person .kw-btn {margin-inline-start:auto}
+.kw-person .kw-icon {border-radius:50%}
+.kw-tabs {border-bottom:1px solid var(--shell-border);gap:4px;flex-wrap:wrap}
+.kw-tabs button {background:transparent;border:0;border-bottom:2px solid transparent;color:var(--shell-secondary);padding:10px;font-weight:600}
+.kw-tabs button[aria-pressed=true] {color:var(--shell-accent);border-color:currentColor}
+.kw-billing {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(210px,1fr);gap:16px}
+.kw-scroll {max-width:100%;overflow:auto}
+.kw table {width:100%;border-collapse:collapse;color:inherit;font-size:13px}
+.kw td,.kw th {text-align:start;height:44px;padding:6px 8px;border-bottom:1px solid var(--shell-border)}
+.kw th,.kw-group {background:var(--shell-hover)}
+.kw td input {min-width:54px;max-width:100px}
+.kw td[data-sub] {white-space:nowrap}
+.kw-total {display:flex;justify-content:space-between;gap:8px;background:var(--shell-active);color:var(--shell-primary);padding:12px;border-radius:8px;margin-top:auto}
+.kw-side .kw-panel,.kw-dialog {display:grid;gap:12px}
+.kw-side label {display:grid;gap:4px;color:var(--shell-secondary)}
+.kw-badge {padding:4px 8px;border-radius:6px;font-size:11px;color:var(--shell-text)}
+.kw [data-pane=rx] form {margin-top:12px}
+.kw-placeholder {flex:1;min-height:240px;display:grid;align-content:center;justify-items:center;gap:8px}
+.kw-placeholder i {font-size:30px;color:var(--shell-accent)}
+.kw-empty,.kw-message,.kw-error {padding:12px}
+.kw-message,.kw-error {background:var(--shell-panel);border-inline-start:3px solid #10b981}
+.kw-error {border-color:#dc4558}
+.kw-dialog {position:fixed;margin:auto;max-width:min(450px,92vw);width:100%;max-height:85dvh;overflow:auto}
+.kw-dialog::backdrop {background:rgba(17,24,39,.45)}
+.kw-dialog:not([open]),.kw [hidden],.kw-receipt {display:none}
+.kw-detail[aria-busy=true] {background:var(--shell-hover);border-radius:12px;min-height:240px}
+.kw-detail[aria-busy=true]::before {content:'';display:block;width:70%;height:68px;margin:20px;border-radius:8px;background:var(--shell-border)}
+@media(max-width:1150px){.kw-billing{grid-template-columns:1fr}}
+@media(max-width:760px){.kw-split{grid-template-columns:1fr}.kw-split,.kw{gap:10px}.kw-patients{max-height:320px}.kw-person .kw-btn{margin:0}.kw-person{gap:8px}.kw-tabs button{padding:8px 4px}.kw-panel{padding:12px}}
+@media print {
+    body:has(.kw-receipt)>* {display:none!important}
+    body>.kw-print-copy {display:block!important;color:#111;background:white;padding:20px;font-size:14px}
+}

@@ -10,11 +10,15 @@
             ['Registrasi Kunjungan', 'registrasi.index', 'registrasi.*'],
             ['Pasien', 'pasien.index', 'pasien.*'],
             ['Manajemen Antrean', 'antrean-v2.index', 'antrean-v2.index'],
-            ['Display Antrean', 'display-antrean', 'display-antrean'],
         ]],
         ['Farmasi', 'pill', [
             ['Apotek', 'apotek.index', 'apotek.index'],
             ['Riwayat Transaksi', 'apotek.history', 'apotek.history'],
+        ]],
+        ['Kasir', 'cash', 'kasir.index', 'kasir.*'],
+        ['Display', 'device-desktop', [
+            ['Display Antrean', 'display-antrean', 'display-antrean'],
+            ['Display Antrean Kasir', 'display-antrean-kasir', 'display-antrean-kasir'],
         ]],
         ['Rekam Medis', 'folder', 'rekam-medis.index', 'rekam-medis.*'],
     ];
@@ -37,7 +41,7 @@
                             <summary class="side-link" title="{{ $item[0] }}" aria-label="{{ $item[0] }}"><i class="ti ti-{{ $item[1] }}"></i><span>{{ $item[0] }}</span><i class="ti ti-chevron-right caret"></i></summary>
                             <div class="side-children">
                                 @foreach($item[2] as [$label,$route,$pattern])
-                                    <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif @if($route === 'display-antrean') target="_blank" rel="noopener" @endif>{{ $label }}</a>
+                                    <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif @if($item[0] === 'Display') target="_blank" rel="noopener" @endif>{{ $label }}</a>
                                 @endforeach
                             </div>
                         </details>

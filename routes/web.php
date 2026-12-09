@@ -57,6 +57,11 @@ Route::middleware('auth')->group(function () {
     Route::post('antrean-v2/{registrasi}/selesai', [AntreanV2Controller::class, 'selesai']);
     Route::get('antrean-v2', [AntreanV2Controller::class, 'index'])->name('antrean-v2.index');
     Route::resource('obat', ApotekController::class)->parameters(['obat' => 'apotek']);
+    Route::get('/display-antrean-kasir', [\App\Http\Controllers\KasirController::class, 'display'])->name('display-antrean-kasir');
+    Route::get('/kasir', [\App\Http\Controllers\KasirController::class, 'index'])->name('kasir.index');
+    Route::get('/kasir/{record}', [\App\Http\Controllers\KasirController::class, 'show'])->name('kasir.show');
+    Route::post('/kasir/{record}/penyerahan', [\App\Http\Controllers\KasirController::class, 'serahkan'])->name('kasir.serahkan');
+    Route::post('/kasir/{record}', [\App\Http\Controllers\KasirController::class, 'bayar'])->name('kasir.bayar');
     Route::get('/apotek', [\App\Http\Controllers\KasirApotekController::class, 'index'])->name('apotek.index');
     Route::post('/apotek', [\App\Http\Controllers\KasirApotekController::class, 'store'])->name('apotek.store');
     Route::get('/apotek/riwayat', [\App\Http\Controllers\KasirApotekController::class, 'history'])->name('apotek.history');
